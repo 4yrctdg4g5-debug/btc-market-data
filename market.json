@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-11-27T23:38:09+01:00",
+ "snapshot_at": "2026-11-27T23:48:19+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -19,13 +19,13 @@
   "liquidity_pockets": "liquidity.pockets et liquidity.ladder_text, échelle déterministe ajoutée par market.py à la reprise de liquidity.json, avec les niveaux de la passe : pockets : calculées depuis buckets (±5 %) par couche et par côté (longs sous le prix, shorts au-dessus) ; une tranche compte si elle pèse au moins 15 % de la plus grosse tranche du même côté (estimated) ou au moins 1 000 000 $ (hl_positions, couche clairsemée) ; les tranches qui comptent et se touchent forment une poche {layer, side, low, high, usd, dist_near_pct, dist_far_pct, levels, beyond} ; dist_near_pct / dist_far_pct = bord le plus proche / le plus loin du prix, signés (bord ramené au prix si la tranche le contient) ; les clusters au-delà de ±5 % passent par le même seuil et sont marqués beyond: true (si le côté n'a aucune tranche dans buckets, la référence de 15 % est le plus gros de ces clusters) ; levels = niveaux du collecteur (pivots jour et semaine P / R1 / S1, plus hauts et plus bas 24 h / 7 j / 30 j, SMA50 / SMA200 / EMA21 / EMA55, POC et bornes de la LVN 90 j, multiples de 1 000 $) compris dans la poche ou à moins de 0,2 % de ses bords, du plus haut au plus bas ; liste des poches du plus haut au plus bas. ladder_text : texte brut, ligne « ▲ shorts à liquider (au-dessus) », poches au-dessus de la plus loin à la plus proche, ligne du prix (price_ref, heure de computed_at), poches en dessous de la plus proche à la plus loin, ligne « ▼ longs à liquider (en dessous) » ; barre de 20 caractères pour la plus grosse poche de la couche (deux côtés ensemble), en huitièmes (▏▎▍▌▋▊▉█), jamais d'échelle commune entre deux couches ; montants en M$ à une décimale ; seuils figés le 27/11/2026",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 59724.0,
- "price_hl": 59699.0,
- "hl_vs_binance_pct": -0.042,
+ "price": 59801.83,
+ "price_hl": 59776.0,
+ "hl_vs_binance_pct": -0.043,
  "change_pct": {
-  "24h": -1.35,
-  "7d": 1.03,
-  "30d": -26.56
+  "24h": -1.4,
+  "7d": 1.36,
+  "30d": -26.48
  },
  "high_24h": 62248.91,
  "low_24h": 58792.37,
@@ -39,39 +39,39 @@
   },
   "current_hour": {
    "start": "2026-11-27T23:00:00+01:00",
-   "elapsed_min": 38,
-   "volume_usdt": 10443711,
+   "elapsed_min": 48,
+   "volume_usdt": 20636673,
    "avg20_same_hour_usdt": 46246403,
-   "rvol": 0.226,
-   "rvol_prorata": 0.355,
+   "rvol": 0.446,
+   "rvol_prorata": 0.554,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": 1010.6,
    "yesterday_date": "2026-11-26",
-   "today": 36.9,
+   "today": 58.1,
    "today_since": "2026-11-27T00:00:00+01:00",
    "today_hours": 24
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 1257308811,
-  "perp_usdt": 13990062167,
-  "perp_spot_ratio": 11.127
+  "spot_usdt": 1264166395,
+  "perp_usdt": 14015454714,
+  "perp_spot_ratio": 11.087
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 98365.334,
-   "open_interest_usd": 5872419688,
-   "open_interest_change_24h_btc": 207.778,
-   "open_interest_change_24h_pct": 0.21,
-   "open_interest_24h_ago_at": "2026-11-26T23:40:00+01:00",
-   "open_interest_change_1h_btc": 19.134,
-   "open_interest_change_1h_pct": 0.019,
-   "open_interest_1h_ago_at": "2026-11-27T22:40:00+01:00",
+   "open_interest_btc": 98928.192,
+   "open_interest_usd": 5913531605,
+   "open_interest_change_24h_btc": 596.929,
+   "open_interest_change_24h_pct": 0.61,
+   "open_interest_24h_ago_at": "2026-11-26T23:50:00+01:00",
+   "open_interest_change_1h_btc": 578.139,
+   "open_interest_change_1h_pct": 0.588,
+   "open_interest_1h_ago_at": "2026-11-27T22:50:00+01:00",
    "funding": {
-    "current_pct": 0.008094,
-    "current_annualized_pct": 8.86,
+    "current_pct": 0.008292,
+    "current_annualized_pct": 9.08,
     "next_funding_at": "2026-11-28T01:00:00+01:00",
     "interval_h": 8,
     "previous": [
@@ -111,18 +111,18 @@
    }
   },
   "hyperliquid": {
-   "oracle": 59724.0,
-   "open_interest_btc": 35337.242,
-   "open_interest_usd": 2109597987,
-   "funding_hourly_pct": 0.000456,
-   "funding_annualized_pct": 4.0,
-   "volume_24h_usd": 3548783849,
-   "premium_vs_binance_pct": -0.042
+   "oracle": 59802.0,
+   "open_interest_btc": 35313.44,
+   "open_interest_usd": 2110896200,
+   "funding_hourly_pct": 0.000624,
+   "funding_annualized_pct": 5.46,
+   "volume_24h_usd": 3552467859,
+   "premium_vs_binance_pct": -0.043
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-11-27T23:38:09+01:00",
+  "fetched_at": "2026-11-27T23:48:19+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -143,12 +143,12 @@
   "1h": {
    "long_usd": 505459,
    "short_usd": 2155,
-   "since": "2026-11-27T22:39:00+01:00"
+   "since": "2026-11-27T22:49:00+01:00"
   },
   "24h": {
    "long_usd": 55540630,
-   "short_usd": 42247786,
-   "since": "2026-11-26T23:39:00+01:00"
+   "short_usd": 42246452,
+   "since": "2026-11-26T23:49:00+01:00"
   },
   "last_liquidation_at": "2026-11-27T23:32:00+01:00"
  },
@@ -1154,29 +1154,34 @@
  },
  "levels_near": [
   {
+   "value": 61475.26,
+   "kind": "pivot_day_R1",
+   "dist_pct": 2.8
+  },
+  {
    "value": 60695.13,
    "kind": "pivot_day_P",
-   "dist_pct": 1.63
+   "dist_pct": 1.49
   },
   {
    "value": 60647.08,
    "kind": "pivot_week_P",
-   "dist_pct": 1.55
+   "dist_pct": 1.41
   },
   {
    "value": 59767.88,
    "kind": "pivot_day_S1",
-   "dist_pct": 0.07
+   "dist_pct": -0.06
   },
   {
    "value": 55598.0,
    "kind": "pivot_week_S1",
-   "dist_pct": -6.91
+   "dist_pct": -7.03
   },
   {
    "value": 55130.0,
    "kind": "low_7d/low_30d",
-   "dist_pct": -7.69
+   "dist_pct": -7.81
   }
  ],
  "levels_zones": {
@@ -1184,48 +1189,6 @@
   "radius_pct": 1.44,
   "atr14_1d": 3440,
   "above": [
-   {
-    "lo": 59768,
-    "hi": 61475,
-    "mid": 60622,
-    "width_pct": 2.86,
-    "kinds": [
-     "pivot_day_S1",
-     "round_60000",
-     "pivot_week_P",
-     "pivot_day_P",
-     "pivot_day_R1"
-    ],
-    "members": [
-     {
-      "value": 59768,
-      "kind": "pivot_day_S1"
-     },
-     {
-      "value": 60000,
-      "kind": "round_60000"
-     },
-     {
-      "value": 60647,
-      "kind": "pivot_week_P"
-     },
-     {
-      "value": 60695,
-      "kind": "pivot_day_P"
-     },
-     {
-      "value": 61475,
-      "kind": "pivot_day_R1"
-     }
-    ],
-    "families": [
-     "pivots",
-     "ronds"
-    ],
-    "n_families": 2,
-    "side": "above",
-    "dist_pct": 0.07
-   },
    {
     "lo": 64603,
     "hi": 66164,
@@ -1269,7 +1232,7 @@
     ],
     "n_families": 5,
     "side": "above",
-    "dist_pct": 8.17
+    "dist_pct": 8.03
    }
   ],
   "below": [
@@ -1309,20 +1272,61 @@
     ],
     "n_families": 3,
     "side": "below",
-    "dist_pct": -6.91
+    "dist_pct": -7.03
    }
   ],
-  "at_price": null,
+  "at_price": {
+   "lo": 59768,
+   "hi": 61475,
+   "mid": 60622,
+   "width_pct": 2.86,
+   "kinds": [
+    "pivot_day_S1",
+    "round_60000",
+    "pivot_week_P",
+    "pivot_day_P",
+    "pivot_day_R1"
+   ],
+   "members": [
+    {
+     "value": 59768,
+     "kind": "pivot_day_S1"
+    },
+    {
+     "value": 60000,
+     "kind": "round_60000"
+    },
+    {
+     "value": 60647,
+     "kind": "pivot_week_P"
+    },
+    {
+     "value": 60695,
+     "kind": "pivot_day_P"
+    },
+    {
+     "value": 61475,
+     "kind": "pivot_day_R1"
+    }
+   ],
+   "families": [
+    "pivots",
+    "ronds"
+   ],
+   "n_families": 2,
+   "side": "at",
+   "dist_pct": 0.0
+  },
   "rule": "candidats à moins de 12 % du prix (moyennes, pivots jour et semaine, POC et LVN 90 j avec ses bornes, plus hauts et plus bas 7 j et 30 j, multiples de 5 000), triés par valeur ; un niveau rejoint la zone en cours si son écart au plus haut de la zone est au plus r = max(0,5 % du prix, 0,25 × ATR14 1 j), sinon il ouvre une zone ; au plus 4 zones de chaque côté, de la plus proche à la plus lointaine"
  },
  "rsi": {
   "d": {
-   "value": 26.65,
+   "value": 26.78,
    "min_30d": 19.52,
    "max_30d": 51.25
   },
   "h": {
-   "value": 35.83,
+   "value": 36.82,
    "min_24h": 24.89,
    "max_24h": 72.33
   }
@@ -1407,7 +1411,7 @@
      "rvol": 0.881,
      "cvd_btc": -130.9,
      "oi_change_pct": 0.185,
-     "price_now_vs_level_pct": -0.46
+     "price_now_vs_level_pct": -0.33
     },
     "weekend": false
    }
@@ -1485,7 +1489,7 @@
       "rvol": 0.717,
       "cvd_btc": 39.0,
       "oi_change_pct": null,
-      "price_now_vs_level_pct": -0.46
+      "price_now_vs_level_pct": -0.33
      },
      "weekend": false
     }
@@ -1494,20 +1498,20 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-11-27T19:35:00+01:00",
-   "price_chg_pct": -0.19,
-   "oi_chg_pct": 0.26,
-   "cvd_btc": -153.9,
-   "funding_pct": 0.008094,
+   "since": "2026-11-27T19:45:00+01:00",
+   "price_chg_pct": -0.01,
+   "oi_chg_pct": 0.75,
+   "cvd_btc": -126.7,
+   "funding_pct": 0.008292,
    "quadrant": "indéterminé"
   },
   "24h": {
-   "since": "2026-11-26T23:35:00+01:00",
-   "price_chg_pct": -1.36,
-   "oi_chg_pct": 0.21,
-   "cvd_btc": 2.6,
-   "funding_pct": 0.00487,
-   "quadrant": "indéterminé"
+   "since": "2026-11-26T23:45:00+01:00",
+   "price_chg_pct": -1.4,
+   "oi_chg_pct": 0.6,
+   "cvd_btc": 32.6,
+   "funding_pct": 0.004914,
+   "quadrant": "nouveaux shorts"
   }
  },
  "sentiment": {
@@ -1526,12 +1530,12 @@
  },
  "mining": {
   "difficulty": 145088938867954.3,
-  "hashrate_ehs": 1016.6,
-  "next_adjustment_pct": -4.81,
-  "next_adjustment_at": "2026-12-11T23:46:56+01:00",
+  "hashrate_ehs": 1013.1,
+  "next_adjustment_pct": -4.49,
+  "next_adjustment_at": "2026-12-11T22:39:26+01:00",
   "next_adjustment_height": 979776,
-  "remaining_blocks": 1916,
-  "epoch_progress_pct": 4.96,
+  "remaining_blocks": 1915,
+  "epoch_progress_pct": 5.01,
   "previous_adjustment_pct": 7.61
  },
  "us_markets": {
