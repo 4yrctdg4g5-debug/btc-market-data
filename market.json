@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-11-27T23:07:41+01:00",
+ "snapshot_at": "2026-11-27T23:17:51+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -19,13 +19,13 @@
   "liquidity_pockets": "liquidity.pockets et liquidity.ladder_text, échelle déterministe ajoutée par market.py à la reprise de liquidity.json, avec les niveaux de la passe : pockets : calculées depuis buckets (±5 %) par couche et par côté (longs sous le prix, shorts au-dessus) ; une tranche compte si elle pèse au moins 15 % de la plus grosse tranche du même côté (estimated) ou au moins 1 000 000 $ (hl_positions, couche clairsemée) ; les tranches qui comptent et se touchent forment une poche {layer, side, low, high, usd, dist_near_pct, dist_far_pct, levels, beyond} ; dist_near_pct / dist_far_pct = bord le plus proche / le plus loin du prix, signés (bord ramené au prix si la tranche le contient) ; les clusters au-delà de ±5 % passent par le même seuil et sont marqués beyond: true (si le côté n'a aucune tranche dans buckets, la référence de 15 % est le plus gros de ces clusters) ; levels = niveaux du collecteur (pivots jour et semaine P / R1 / S1, plus hauts et plus bas 24 h / 7 j / 30 j, SMA50 / SMA200 / EMA21 / EMA55, POC et bornes de la LVN 90 j, multiples de 1 000 $) compris dans la poche ou à moins de 0,2 % de ses bords, du plus haut au plus bas ; liste des poches du plus haut au plus bas. ladder_text : texte brut, ligne « ▲ shorts à liquider (au-dessus) », poches au-dessus de la plus loin à la plus proche, ligne du prix (price_ref, heure de computed_at), poches en dessous de la plus proche à la plus loin, ligne « ▼ longs à liquider (en dessous) » ; barre de 20 caractères pour la plus grosse poche de la couche (deux côtés ensemble), en huitièmes (▏▎▍▌▋▊▉█), jamais d'échelle commune entre deux couches ; montants en M$ à une décimale ; seuils figés le 27/11/2026",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 59712.01,
- "price_hl": 59685.0,
- "hl_vs_binance_pct": -0.045,
+ "price": 59714.09,
+ "price_hl": 59686.0,
+ "hl_vs_binance_pct": -0.047,
  "change_pct": {
-  "24h": -1.55,
-  "7d": 1.04,
-  "30d": -26.52
+  "24h": -1.46,
+  "7d": 0.86,
+  "30d": -26.49
  },
  "high_24h": 62248.91,
  "low_24h": 58792.37,
@@ -39,39 +39,39 @@
   },
   "current_hour": {
    "start": "2026-11-27T23:00:00+01:00",
-   "elapsed_min": 8,
-   "volume_usdt": 2605385,
+   "elapsed_min": 18,
+   "volume_usdt": 7684554,
    "avg20_same_hour_usdt": 46246403,
-   "rvol": 0.056,
-   "rvol_prorata": 0.44,
+   "rvol": 0.166,
+   "rvol_prorata": 0.558,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": 1010.6,
    "yesterday_date": "2026-11-26",
-   "today": 66.7,
+   "today": 45.9,
    "today_since": "2026-11-27T00:00:00+01:00",
    "today_hours": 24
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 1259236250,
-  "perp_usdt": 13996182443,
-  "perp_spot_ratio": 11.115
+  "spot_usdt": 1258560363,
+  "perp_usdt": 13997492638,
+  "perp_spot_ratio": 11.122
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 98359.802,
-   "open_interest_usd": 5871342481,
-   "open_interest_change_24h_btc": 213.877,
-   "open_interest_change_24h_pct": 0.22,
-   "open_interest_24h_ago_at": "2026-11-26T23:10:00+01:00",
-   "open_interest_change_1h_btc": 4.302,
-   "open_interest_change_1h_pct": 0.004,
-   "open_interest_1h_ago_at": "2026-11-27T22:10:00+01:00",
+   "open_interest_btc": 98364.978,
+   "open_interest_usd": 5871592635,
+   "open_interest_change_24h_btc": 200.555,
+   "open_interest_change_24h_pct": 0.2,
+   "open_interest_24h_ago_at": "2026-11-26T23:20:00+01:00",
+   "open_interest_change_1h_btc": 12.781,
+   "open_interest_change_1h_pct": 0.013,
+   "open_interest_1h_ago_at": "2026-11-27T22:20:00+01:00",
    "funding": {
-    "current_pct": 0.007209,
-    "current_annualized_pct": 7.89,
+    "current_pct": 0.007174,
+    "current_annualized_pct": 7.86,
     "next_funding_at": "2026-11-28T01:00:00+01:00",
     "interval_h": 8,
     "previous": [
@@ -111,18 +111,18 @@
    }
   },
   "hyperliquid": {
-   "oracle": 59718.0,
-   "open_interest_btc": 35662.832,
-   "open_interest_usd": 2128536147,
-   "funding_hourly_pct": -0.00016,
-   "funding_annualized_pct": -1.41,
-   "volume_24h_usd": 3543194377,
-   "premium_vs_binance_pct": -0.045
+   "oracle": 59713.4,
+   "open_interest_btc": 35446.401,
+   "open_interest_usd": 2115653910,
+   "funding_hourly_pct": 0.000124,
+   "funding_annualized_pct": 1.09,
+   "volume_24h_usd": 3572321282,
+   "premium_vs_binance_pct": -0.047
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-11-27T23:07:41+01:00",
+  "fetched_at": "2026-11-27T23:17:51+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -141,16 +141,16 @@
    "BTCUSD_PERP.4"
   ],
   "1h": {
-   "long_usd": 60333,
-   "short_usd": 0,
-   "since": "2026-11-27T22:08:00+01:00"
+   "long_usd": 505334,
+   "short_usd": 1080,
+   "since": "2026-11-27T22:18:00+01:00"
   },
   "24h": {
-   "long_usd": 55222218,
-   "short_usd": 42245631,
-   "since": "2026-11-26T23:08:00+01:00"
+   "long_usd": 55544906,
+   "short_usd": 42246711,
+   "since": "2026-11-26T23:18:00+01:00"
   },
-  "last_liquidation_at": "2026-11-27T23:06:00+01:00"
+  "last_liquidation_at": "2026-11-27T23:14:00+01:00"
  },
  "liquidity": {
   "computed_at": "2026-11-27T22:46:32+01:00",
@@ -1161,12 +1161,12 @@
   {
    "value": 60695.13,
    "kind": "pivot_day_P",
-   "dist_pct": 1.65
+   "dist_pct": 1.64
   },
   {
    "value": 60647.08,
    "kind": "pivot_week_P",
-   "dist_pct": 1.57
+   "dist_pct": 1.56
   },
   {
    "value": 59767.88,
@@ -1181,7 +1181,7 @@
   {
    "value": 55130.0,
    "kind": "low_7d/low_30d",
-   "dist_pct": -7.67
+   "dist_pct": -7.68
   }
  ],
  "levels_zones": {
@@ -1322,12 +1322,12 @@
  },
  "rsi": {
   "d": {
-   "value": 26.63,
+   "value": 26.64,
    "min_30d": 19.52,
    "max_30d": 51.25
   },
   "h": {
-   "value": 35.69,
+   "value": 35.71,
    "min_24h": 24.89,
    "max_24h": 72.33
   }
@@ -1499,19 +1499,19 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-11-27T19:05:00+01:00",
-   "price_chg_pct": -0.21,
-   "oi_chg_pct": 0.32,
-   "cvd_btc": -130.4,
-   "funding_pct": 0.007209,
+   "since": "2026-11-27T19:15:00+01:00",
+   "price_chg_pct": -0.34,
+   "oi_chg_pct": 0.26,
+   "cvd_btc": -155.4,
+   "funding_pct": 0.007174,
    "quadrant": "indéterminé"
   },
   "24h": {
-   "since": "2026-11-26T23:05:00+01:00",
-   "price_chg_pct": -1.6,
-   "oi_chg_pct": 0.19,
-   "cvd_btc": 17.6,
-   "funding_pct": 0.00468,
+   "since": "2026-11-26T23:15:00+01:00",
+   "price_chg_pct": -1.41,
+   "oi_chg_pct": 0.16,
+   "cvd_btc": 25.8,
+   "funding_pct": 0.004653,
    "quadrant": "indéterminé"
   }
  },
@@ -1532,8 +1532,8 @@
  "mining": {
   "difficulty": 145088938867954.3,
   "hashrate_ehs": 1016.6,
-  "next_adjustment_pct": -5.29,
-  "next_adjustment_at": "2026-12-12T01:09:45+01:00",
+  "next_adjustment_pct": -5.48,
+  "next_adjustment_at": "2026-12-12T01:58:35+01:00",
   "next_adjustment_height": 979776,
   "remaining_blocks": 1917,
   "epoch_progress_pct": 4.91,
