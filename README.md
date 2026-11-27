@@ -11,12 +11,13 @@ conseil ni jugement.
 
 | Fichier | Rôle |
 |---|---|
-| `status.json` | `published_at` (heure de la publication) et `snapshot_at` (heure du snapshot publié). Lire en premier pour vérifier la fraîcheur : un `published_at` vieux de plus de 10-15 min signifie que le collecteur ne publie plus. |
+| `status.json` | `published_at` (heure de la publication), `snapshot_at` (heure du snapshot publié) et `bias_skipped` (fichiers de `bias/` non publiés à cette passe, normalement vide). Lire en premier pour vérifier la fraîcheur : un `published_at` vieux de plus de 10-15 min signifie que le collecteur ne publie plus. |
 | `market.json` | Snapshot de la dernière passe : prix (Binance spot, mark Hyperliquid), variations, volume et CVD, dérivés (open interest, funding, long/short), liquidations, niveaux (pivots, moyennes mobiles, profil de volume 90 j, extrêmes), RSI, `level_reads` (tests de niveaux classés), positioning 4 h / 24 h, sentiment, mining, marchés US (ES, NQ, VIX, DXY, 10 ans), 24 dernières bougies 1h, `errors`. Le bloc `conventions` du fichier détaille chaque champ. |
 | `hourly.csv` | Une ligne par bougie 1h **clôturée** de Binance BTCUSDT spot (environ 300 jours glissants) ; la bougie en cours n'y est jamais. Colonnes : `open_paris`, `open_ms` (ouverture, ms Unix), `open`, `high`, `low`, `close`, `volume_btc`, `volume_usdt`, `taker_buy_btc` (achat agressif). Réécrit à chaque nouvelle bougie clôturée. |
 | `daily.csv` | Une ligne par jour de Paris terminé : OHLC, `volume_usdt`, `rvol`, `cvd_btc`, OI de fin de journée, funding moyen, part de comptes long, Fear & Greed, hashrate, difficulté, quadrant prix/OI sur 24 h, heure du snapshot de référence. |
 | `level_events.csv` | Classements définitifs des tests de niveaux (une ligne par test : niveau, natures, sens, classe, RVOL, CVD, variation d'OI, etc.). |
 | `history/AAAA-MM-JJ.json` | Dernier snapshot `market.json` de chaque jour de Paris, archivé à minuit. |
+| `bias/` | Notation des biais du matin, v1 : `PREREG.md` (pré-enregistrement, figé), `IMPLEMENTATION_NOTES.md` (détails d'exécution), `setups.jsonl` (un setup par jour, ajouté sans jamais être réécrit), `record_setup.py` (vérifie un setup, `--check`), `score.py` (notation, `--json`), `scores.json` s'il existe. Scripts autonomes, bibliothèque standard : `python3 score.py --json --setups setups.jsonl --candles hourly.csv`. |
 
 ## Conventions
 
