@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-11-28T17:23:06+01:00",
+ "snapshot_at": "2026-11-28T17:26:49+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -16,7 +16,7 @@
   "levels_zones": "descriptif, niveaux du collecteur fusionnés en zones : candidats à moins de 12 % du prix (moyennes, pivots jour et semaine, POC et LVN 90 j avec ses bornes, plus hauts et plus bas 7 j et 30 j, multiples de 5 000), triés par valeur ; un niveau rejoint la zone en cours si son écart au plus haut de la zone est au plus r = max(0,5 % du prix, 0,25 × ATR14 1 j), sinon il ouvre une zone ; au plus 4 zones de chaque côté, de la plus proche à la plus lointaine ; zone = lo, hi, mid (prix entiers), width_pct (largeur en % du prix), kinds, members, families (moyennes, pivots, volume, extremes, ronds), n_families, side (above, below, at si lo ≤ prix ≤ hi), dist_pct (bord le plus proche, signé ; 0 pour at) ; radius = r en USDT, atr14_1d = moyenne simple des vrais ranges des 14 derniers jours de Paris terminés",
   "chart_7d": "168 dernières bougies 1h clôturées Binance BTCUSDT spot : start_ms = ouverture de la première (ms Unix), step_ms = 3 600 000, close = clôtures entières de la plus ancienne à la plus récente ; days = plus haut et plus bas de chaque jour de Paris touché, calculés sur les bougies de la fenêtre ; null s'il manque une bougie",
   "liquidity": "calculé à part toutes les 30 min par tracker/liquidity.py (data/market/liquidity.json) : trois couches jamais additionnées : hl_positions = positions BTC réelles des comptes du leaderboard Hyperliquid (200 plus gros par valeur et 200 plus gros volumes du mois, sans doublon) (liquidationPx, positionValue), coverage_pct = notionnel échantillonné (longs + shorts) / (2 × OI Hyperliquid BTC × mark), leverage_hist = notionnel échantillonné par levier réel (champ leverage de clearinghouseState), pour information ; estimated = modèle v2 sur l'OI Binance 5 min (params : 10 leviers de 5x à 100x, poids lissés, chaque liquidation étalée sur ±0,3 % par un noyau triangulaire) ; estimated_v1 = ancien modèle (4 leviers, sans étalement), bands seulement, calculé jusqu'au 12/12/2026 pour comparaison ; book = ordres posés, carnet Binance futures (1 000 niveaux, bande null si le carnet reçu ne l'atteint pas) et l2Book Hyperliquid (tranches de 100 $). bands : 0-1, 1-3, 3-5, 5-10 % du prix, longs liquidés en dessous / shorts au-dessus, en USD ; buckets : histogramme complet des tranches de 250 $ qui recoupent ±10 % du prix élargi d'un pas d'échelle de chaque côté (pas = max(250 $, 0,75 % du prix arrondi à 250 $), soit environ ±10,75 %, depuis le 28/11/2026 ; ±10 % avant) (low, high, longs_usd, shorts_usd, tranches vides comprises ; hl_positions ajoute longs_n, shorts_n, n_positions = longs_n + shorts_n et max_position_usd, plus grosse position de la tranche) ; clusters (compatibilité) : tranches de 250 $, les 5 plus gros à moins de 10 % du prix, triés par distance, dist_pct = bord le plus proche, signé ; book.binance (futures) : l'API ne rend que 1 000 niveaux, soit environ ±0,2 % du prix, donc ses bandes 0,5 / 1 / 2 % sont null (depth_pct dit jusqu'où va le carnet reçu) et ses murs sont ceux de ces ±0,2 % ; book.binance_spot : carnet spot BTCUSDT (5 000 niveaux, environ ±2 %), seule source Binance publique qui atteint 2 % ; calcul toutes les 30 min (computed_at) ; null si le calcul a plus de 70 min",
-  "liquidity_pockets": "liquidity.pockets et liquidity.ladder_text, échelle déterministe ajoutée par market.py à la reprise de liquidity.json, avec les niveaux de la passe : grille : pas = max(250 $, 0,75 % de price_ref arrondi à 250 $) ; lignes alignées sur les multiples du pas, de −10 % à +10 % (la ligne qui contient −10 % ou +10 % est gardée entière : c'est le bout de l'échelle ; si buckets s'arrête avant, elle est coupée au bout des données et marquée « (bord des données) »), la ligne qui contient le prix est coupée au prix (shorts au-dessus, longs en dessous) ; chaque tranche de 250 $ de buckets tombe dans une seule ligne ; une ligne est au-delà (beyond) si son bord le plus proche est à plus de 5 % du prix. pockets, par couche et par côté, jamais à cheval sur ±5 % (dans ±5 % d'un côté, au-delà de l'autre, beyond: true) : estimated = lignes contiguës d'au moins 25 % de la plus grosse ligne de la même zone (dans ±5 %, ou au-delà), une seule ligne sous le seuil entre deux lignes qui comptent ne coupe pas la poche (son montant est compté) ; hl_positions (couche clairsemée) = lignes contiguës d'au moins 1 000 000 $ chacune, sans tolérance ; {layer, side, low, high, usd, peak_low, peak_high, peak_usd (plus grosse ligne), dist_near_pct, dist_far_pct (bords signés, le bord est le prix si la poche touche la ligne du prix), levels, beyond} ; levels = niveaux v tels que low ≤ v < high, candidats = ceux de levels_zones (moyennes, pivots jour et semaine, POC et LVN 90 j avec ses bornes, plus hauts et plus bas 7 j et 30 j) plus hauts et plus bas 24 h et multiples de 1 000 $ ; liste du plus haut au plus bas. ladder_text : texte brut, format compact pour téléphone en portrait (28/11/2026) ; en-tête « Liquidité BTC · pas 0,5k$ · prix en k$ · M$ · HL x,x % » (pas en k$, couverture HL à une décimale, « (indice) » si elle est sous 30 %, « · estimé indisponible » si la couche manque) ; « ▲ shorts à liquider » ; lignes au-delà de +5 % ; séparateur « ┄┄ +5 % ┄┄ au-dessus : contexte (░) ┄┄ » ; lignes de +5 % au prix ; ligne du prix en dollars exacts « ━━ prix 59 102 $ · HH:MM ━━ » (price_ref, heure de computed_at) ; lignes du prix à −5 % ; séparateur « ┄┄ −5 % ┄┄ en dessous : contexte (░) ┄┄ » ; lignes au-delà de −5 % ; « ▼ longs à liquider » ; un séparateur n'apparaît que s'il y a des lignes au-delà de son côté ; une ligne par pas, prix strictement décroissants, jamais deux lignes sur la même plage. Ligne = partie fixe de 36 caractères (10 + 1 + 12 + 1 + 5 + 1 + 6), puis les extras : plage en k$ sans unité « 62,0–62,5 » (1 décimale si le pas est un multiple de 100 $, sinon 2, « 47,25–47,50 », colonne de 10 caractères, élargie à la plus longue plage s'il le faut : pas de 250 ou 750 $, prix ≥ 100 000 $), bornes coupées au prix arrondies à la même précision (une décimale de plus si elles retombent sur l'autre borne), borne coupée au bout des données exacte (« 65,0–65,25 ») ; barre de la couche estimée seulement, sur une seule échelle (12 caractères pour la plus grosse ligne de ±5 %, deux côtés ensemble) : lignes de ±5 % en █ avec huitièmes (▏▎▍▌▋▊▉), lignes au-delà en ░ arrondi au caractère, plafonné à 12 (11 ░ puis « + ») ; montant estimé en M$ à une décimale sans unité, à droite sur 5 ; distance du bord le plus proche « +4,9% » / « −0,2% », à droite sur 6, « prix » pour les deux lignes coupées au prix. Extras séparés par « · » : « ◀ pic » (plus grosse ligne estimée de ±5 % de chaque côté, jamais au-delà), « ◆ HL 7,7 (2 pos.) » si hl_positions pèse au moins 1 M$ dans la ligne (M$, sans barre : jamais d'échelle commune entre deux couches), « mur HL 59,20k (43,4) » et « mur spot … » (plus gros mur Hyperliquid et spot Binance de la ligne, walls_bid / walls_ask, prix en k$ à 2 décimales, M$), niveaux en k$ à 2 décimales (« R1 jour 61,73k », « P sem. 60,65k », « bas 24 h 58,79k », libellés réunis par « / » sur une même valeur), multiples de 1 000 $ en « 62k », « (bord des données) » s'il y a lieu ; mêmes champs dans les lignes au-delà ; seuils figés le 28/11/2026, révisés le 28/11/2026 (poches coupées au bord, HL sans tolérance, ronds de 1 000 $ et extrêmes 24 h), puis le 28/11/2026 (échelle étendue à ±10 % au même pas à la place des lignes de synthèse, barres ░ au-delà de ±5 %, buckets élargis d'un pas), puis le 28/11/2026 (format compact : k$, barre de 12, partie fixe de 36 caractères)",
+  "liquidity_pockets": "liquidity.pockets et liquidity.ladder_text, échelle déterministe ajoutée par market.py à la reprise de liquidity.json, avec les niveaux de la passe : grille : pas = max(250 $, 0,75 % de price_ref arrondi à 250 $) ; lignes alignées sur les multiples du pas, de −10 % à +10 % (la ligne qui contient −10 % ou +10 % est gardée entière : c'est le bout de l'échelle ; si buckets s'arrête avant, elle est coupée au bout des données et marquée « (bord des données) »), la ligne qui contient le prix est coupée au prix (shorts au-dessus, longs en dessous) ; chaque tranche de 250 $ de buckets tombe dans une seule ligne ; une ligne est au-delà (beyond) si son bord le plus proche est à plus de 5 % du prix. pockets, par couche et par côté, jamais à cheval sur ±5 % (dans ±5 % d'un côté, au-delà de l'autre, beyond: true) : estimated = lignes contiguës d'au moins 25 % de la plus grosse ligne de la même zone (dans ±5 %, ou au-delà), une seule ligne sous le seuil entre deux lignes qui comptent ne coupe pas la poche (son montant est compté) ; hl_positions (couche clairsemée) = lignes contiguës d'au moins 1 000 000 $ chacune, sans tolérance ; {layer, side, low, high, usd, peak_low, peak_high, peak_usd (plus grosse ligne), dist_near_pct, dist_far_pct (bords signés, le bord est le prix si la poche touche la ligne du prix), levels, beyond} ; levels = niveaux v tels que low ≤ v < high, candidats = ceux de levels_zones (moyennes, pivots jour et semaine, POC et LVN 90 j avec ses bornes, plus hauts et plus bas 7 j et 30 j) plus hauts et plus bas 24 h et multiples de 1 000 $ ; liste du plus haut au plus bas. ladder_text : texte brut, format compact pour téléphone en portrait (28/11/2026) ; en-tête « Liquidité BTC · pas 0,5k$ · prix en k$ · M$ · HL x,x % » (pas en k$, couverture HL à une décimale, « (indice) » si elle est sous 30 %, « · estimé indisponible » si la couche manque) ; « ▲ shorts à liquider » ; lignes au-delà de +5 % ; séparateur « ┄┄ +5 % ┄┄ au-dessus : contexte (░) ┄┄ » ; lignes de +5 % au prix ; ligne du prix en dollars exacts « ━━ prix 59 102 $ · HH:MM ━━ » (price_ref, heure de computed_at) ; lignes du prix à −5 % ; séparateur « ┄┄ −5 % ┄┄ en dessous : contexte (░) ┄┄ » ; lignes au-delà de −5 % ; « ▼ longs à liquider » ; un séparateur n'apparaît que s'il y a des lignes au-delà de son côté ; une ligne par pas, prix strictement décroissants, jamais deux lignes sur la même plage. Ligne = partie fixe de 36 caractères (10 + 1 + 12 + 1 + 5 + 1 + 6), puis les extras : plage en k$ sans unité « 62,0–62,5 » (1 décimale si le pas est un multiple de 100 $, sinon 2, « 47,25–47,50 », colonne de 10 caractères, élargie à la plus longue plage s'il le faut : pas de 250 ou 750 $, prix ≥ 100 000 $), bornes coupées au prix (borne égale à price_ref, des deux côtés) toujours à 2 décimales (« 59,47–59,5 » au-dessus, « 59,0–59,47 » en dessous), borne coupée au bout des données exacte (« 65,0–65,25 ») ; barre de la couche estimée seulement, sur une seule échelle (12 caractères pour la plus grosse ligne de ±5 %, deux côtés ensemble) : lignes de ±5 % en █ avec huitièmes (▏▎▍▌▋▊▉), lignes au-delà en ░ arrondi au caractère, plafonné à 12 (11 ░ puis « + ») ; montant estimé en M$ à une décimale sans unité, à droite sur 5 ; distance du bord le plus proche « +4,9% » / « −0,2% », à droite sur 6, « prix » pour les deux lignes coupées au prix. Extras séparés par « · » : « ◀ pic » (plus grosse ligne estimée de ±5 % de chaque côté, jamais au-delà), « ◆ HL 7,7 (2 pos.) » si hl_positions pèse au moins 1 M$ dans la ligne (M$, sans barre : jamais d'échelle commune entre deux couches), « mur HL 59,20k (43,4) » et « mur spot … » (plus gros mur Hyperliquid et spot Binance de la ligne, walls_bid / walls_ask, prix en k$ à 2 décimales, M$), niveaux en k$ à 2 décimales (« R1 jour 61,73k », « P sem. 60,65k », « bas 24 h 58,79k », libellés réunis par « / » sur une même valeur), multiples de 1 000 $ en « 62k », « (bord des données) » s'il y a lieu ; mêmes champs dans les lignes au-delà ; seuils figés le 28/11/2026, révisés le 28/11/2026 (poches coupées au bord, HL sans tolérance, ronds de 1 000 $ et extrêmes 24 h), puis le 28/11/2026 (échelle étendue à ±10 % au même pas à la place des lignes de synthèse, barres ░ au-delà de ±5 %, buckets élargis d'un pas), puis le 28/11/2026 (format compact : k$, barre de 12, partie fixe de 36 caractères), puis le 28/11/2026 (borne du prix à 2 décimales des deux côtés)",
   "etf_flows": "repris de data/market/context.json (job tracker/context.py, toutes les 30 min) : flux nets quotidiens des ETF spot BTC US en M$ (positif = entrées), date = jour de bourse américain ; sources essayées dans l'ordre Farside, SoSoValue, CoinMarketCap, bitbo (tried = résultat de chaque essai) ; days = 10 derniers jours de bourse NYSE publiés, du plus ancien au plus récent (week-ends et fériés NYSE exclus ; jour en cours exclu avant 20:00 heure de New York) ; week = semaine (lundi → vendredi) du dernier jour publié, previous_week = la précédente ; cross_check = source lisible suivante sur les mêmes dates, diff_musd = cross_check − source, jamais mélangé ; rafraîchi toutes les 2 h ; null si l'échec est complet ou si fetched_at a plus de 190 min",
   "macro_calendar": "repris de data/market/context.json (job tracker/context.py, toutes les 30 min) : événements US et zone euro du début du jour de Paris en cours à maintenant + 7 jours, heure de Paris ; ForexFactory (importance, consensus, previous) sur la semaine qu'il couvre (coverage.forexfactory), calendriers officiels au-delà (BLS, BEA, Eurostat, BCE, FOMC) sans consensus, importance par règles figées sur le titre ; zone EUR de ForexFactory = toute donnée en euros (Allemagne, France… compris) ; ISM et ADP seulement par ForexFactory (aucune source publique structurée) ; publications régionales, par État, par comté ou par zone métropolitaine exclues (excluded_regional) ; ForexFactory au plus une requête par 6 h, réponse en cache (coverage.forexfactory.from_cache, fetched_at) ; time_note quand l'heure est conventionnelle ; rafraîchi toutes les 6 h ; null si l'échec est complet ou si fetched_at a plus de 430 min",
   "market_context": "repris de data/market/context.json (job tracker/context.py, toutes les 30 min) : price_eur = Binance BTCEUR (repli CoinGecko) ; eurusd_ecb = taux de référence BCE (date = jour du fixing, 14:15 heure de Francfort) ; ath = CoinGecko (USD), dist_pct = prix CoinGecko / ATH − 1 ; global = CoinGecko /global ; open_interest = Coinalyze, somme des 8 perps BTC des liquidations, en USD ; rafraîchi toutes les 30 min ; null si l'échec est complet ou si fetched_at a plus de 100 min",
@@ -32,13 +32,13 @@
   "volume_read.profile_text": "texte brut de 40 caractères au plus par ligne : titre et légende sur 3 lignes, puis le profil 24h, une ligne par pas de 250 $, prix décroissants : « <bas de la ligne> <barre> <M$> <▲/▼><imbalance>% <repères> » ; barre de 14 blocs pour la ligne POC, en huitièmes ; repères ◀ POC, VAH (ligne du bord haut), VAL (ligne du bord bas), creux, ◆ prix (forme compacte POC/VAH/◆ si la ligne dépasserait 40 caractères)",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 59421.05,
- "price_hl": 59393.0,
- "hl_vs_binance_pct": -0.047,
+ "price": 59416.37,
+ "price_hl": 59390.5,
+ "hl_vs_binance_pct": -0.044,
  "change_pct": {
-  "24h": -1.01,
-  "7d": -0.78,
-  "30d": -27.05
+  "24h": -1.09,
+  "7d": -0.96,
+  "30d": -27.1
  },
  "high_24h": 60559.62,
  "low_24h": 58934.56,
@@ -52,25 +52,25 @@
   },
   "current_hour": {
    "start": "2026-11-28T17:00:00+01:00",
-   "elapsed_min": 23,
-   "volume_usdt": 5282187,
+   "elapsed_min": 27,
+   "volume_usdt": 6209458,
    "avg20_same_hour_usdt": 77336304,
-   "rvol": 0.068,
-   "rvol_prorata": 0.177,
+   "rvol": 0.08,
+   "rvol_prorata": 0.18,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": -118.9,
    "yesterday_date": "2026-11-27",
-   "today": 99.6,
+   "today": 102.8,
    "today_since": "2026-11-28T00:00:00+01:00",
    "today_hours": 18
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 652905239,
-  "perp_usdt": 7107199872,
-  "perp_spot_ratio": 10.885
+  "spot_usdt": 650571373,
+  "perp_usdt": 7078722992,
+  "perp_spot_ratio": 10.881
  },
  "volume_read": {
   "hourly": [
@@ -728,7 +728,7 @@
     "min": 7.505,
     "max": 12.082,
     "n": 8,
-    "current": 10.885,
+    "current": 10.881,
     "current_vs_median": 1.002
    },
    "hl_share": {
@@ -736,16 +736,16 @@
     "min": 0.2271,
     "max": 0.2925,
     "n": 8,
-    "current": 0.2484,
-    "current_vs_median": 0.986
+    "current": 0.2496,
+    "current_vs_median": 0.99
    },
    "spot_usdt": {
     "median": 1421630673,
     "min": 1016293907,
     "max": 2840797019,
     "n": 8,
-    "current": 652905239,
-    "current_vs_median": 0.459
+    "current": 650571373,
+    "current_vs_median": 0.458
    }
   },
   "profile": {
@@ -968,17 +968,17 @@
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 98748.894,
-   "open_interest_usd": 5864983186,
-   "open_interest_change_24h_btc": 30.602,
-   "open_interest_change_24h_pct": 0.03,
+   "open_interest_btc": 98754.944,
+   "open_interest_usd": 5864562349,
+   "open_interest_change_24h_btc": 36.652,
+   "open_interest_change_24h_pct": 0.04,
    "open_interest_24h_ago_at": "2026-11-27T17:25:00+01:00",
-   "open_interest_change_1h_btc": -519.299,
-   "open_interest_change_1h_pct": -0.523,
+   "open_interest_change_1h_btc": -513.249,
+   "open_interest_change_1h_pct": -0.517,
    "open_interest_1h_ago_at": "2026-11-28T16:25:00+01:00",
    "funding": {
-    "current_pct": 0.001468,
-    "current_annualized_pct": 1.61,
+    "current_pct": 0.001101,
+    "current_annualized_pct": 1.21,
     "next_funding_at": "2026-11-29T01:00:00+01:00",
     "interval_h": 8,
     "previous": [
@@ -1018,18 +1018,18 @@
    }
   },
   "hyperliquid": {
-   "oracle": 59421.8,
-   "open_interest_btc": 34813.009,
-   "open_interest_usd": 2067649041,
-   "funding_hourly_pct": 0.001203,
-   "funding_annualized_pct": 10.53,
-   "volume_24h_usd": 1765740559,
-   "premium_vs_binance_pct": -0.047
+   "oracle": 59416.4,
+   "open_interest_btc": 34821.489,
+   "open_interest_usd": 2068065670,
+   "funding_hourly_pct": 0.001155,
+   "funding_annualized_pct": 10.11,
+   "volume_24h_usd": 1766829336,
+   "premium_vs_binance_pct": -0.044
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-11-28T17:23:06+01:00",
+  "fetched_at": "2026-11-28T17:26:49+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -1050,12 +1050,12 @@
   "1h": {
    "long_usd": 3727,
    "short_usd": 890035,
-   "since": "2026-11-28T16:24:00+01:00"
+   "since": "2026-11-28T16:27:00+01:00"
   },
   "24h": {
-   "long_usd": 29208678,
-   "short_usd": 7809387,
-   "since": "2026-11-27T17:24:00+01:00"
+   "long_usd": 29207778,
+   "short_usd": 7707591,
+   "since": "2026-11-27T17:27:00+01:00"
   },
   "last_liquidation_at": "2026-11-28T17:22:00+01:00"
  },
@@ -2652,7 +2652,7 @@
     "beyond": true
    }
   ],
-  "ladder_text": "Liquidité BTC · pas 0,5k$ · prix en k$ · M$ · HL 13,7 % (indice)\n▲ shorts à liquider\n65,0–65,5  ░░░░░░░░░░░+  97,9  +9,3% EMA21 65,16k · 65k\n64,5–65,0  ░░░░░░░░░░░   84,4  +8,5% haut 7 j 64,60k\n64,0–64,5  ░░░░░░░       48,5  +7,6% ◆ HL 2,9 (1 pos.) · 64k\n63,5–64,0  ░░░░░░░░      56,6  +6,8%\n63,0–63,5  ░░░░░░░░░     68,0  +5,9% 63k\n62,5–63,0  ░░░░░░░░░░░   78,8  +5,1%\n┄┄ +5 % ┄┄ au-dessus : contexte (░) ┄┄\n62,0–62,5  ████████▋     63,8  +4,3% ◀ pic · 62k\n61,5–62,0  ████▊         35,6  +3,4% ◆ HL 62,9 (3 pos.) · R1 jour 61,73k\n61,0–61,5  ████▋         34,3  +2,6% 61k\n60,5–61,0  █████▏        37,7  +1,7% ◆ HL 1,3 (2 pos.) · mur spot 60,51k (12,3) · P sem. 60,65k · haut 24 h 60,56k\n60,0–60,5  ███▊          27,4  +0,9% mur HL 60,00k (17,9) · P jour 60,26k · 60k\n59,5–60,0  █▏             8,0  +0,0% ◆ HL 8,8 (1 pos.) · mur HL 59,60k (29,0) · mur spot 59,56k (0,4)\n59,47–59,5 ▏              0,1   prix\n━━ prix 59 471 $ · 17:14 ━━\n59,0–59,5  ▏              0,3   prix mur HL 59,40k (24,4) · 59k\n58,5–59,0  ██████▉       51,2  −0,8% ◆ HL 3,1 (2 pos.) · mur spot 58,50k (1,8) · bas 24 h 58,94k\n58,0–58,5  ███████▍      54,8  −1,6% ◆ HL 1,5 (1 pos.) · mur spot 58,30k (1,1) · S1 jour 58,27k · 58k\n57,5–58,0  ███████▉      58,2  −2,5%\n57,0–57,5  ██████████▍   77,0  −3,3% bas 7 j 57,30k · 57k\n56,5–57,0  ████████████  89,0  −4,2% ◀ pic · ◆ HL 19,7 (1 pos.)\n56,0–56,5  ██████▌       48,4  −5,0% 56k\n┄┄ −5 % ┄┄ en dessous : contexte (░) ┄┄\n55,5–56,0  ░░░░░░░░░     65,7  −5,8% ◆ HL 6,0 (1 pos.) · S1 sem. 55,60k\n55,0–55,5  ░░░░░░░       50,0  −6,7% bas 30 j 55,13k · 55k\n54,5–55,0  ░░░░░░░░░     65,9  −7,5%\n54,0–54,5  ░░░░░         38,7  −8,4% 54k\n53,5–54,0  ░░░░░░░       52,5  −9,2%\n▼ longs à liquider"
+  "ladder_text": "Liquidité BTC · pas 0,5k$ · prix en k$ · M$ · HL 13,7 % (indice)\n▲ shorts à liquider\n65,0–65,5  ░░░░░░░░░░░+  97,9  +9,3% EMA21 65,16k · 65k\n64,5–65,0  ░░░░░░░░░░░   84,4  +8,5% haut 7 j 64,60k\n64,0–64,5  ░░░░░░░       48,5  +7,6% ◆ HL 2,9 (1 pos.) · 64k\n63,5–64,0  ░░░░░░░░      56,6  +6,8%\n63,0–63,5  ░░░░░░░░░     68,0  +5,9% 63k\n62,5–63,0  ░░░░░░░░░░░   78,8  +5,1%\n┄┄ +5 % ┄┄ au-dessus : contexte (░) ┄┄\n62,0–62,5  ████████▋     63,8  +4,3% ◀ pic · 62k\n61,5–62,0  ████▊         35,6  +3,4% ◆ HL 62,9 (3 pos.) · R1 jour 61,73k\n61,0–61,5  ████▋         34,3  +2,6% 61k\n60,5–61,0  █████▏        37,7  +1,7% ◆ HL 1,3 (2 pos.) · mur spot 60,51k (12,3) · P sem. 60,65k · haut 24 h 60,56k\n60,0–60,5  ███▊          27,4  +0,9% mur HL 60,00k (17,9) · P jour 60,26k · 60k\n59,5–60,0  █▏             8,0  +0,0% ◆ HL 8,8 (1 pos.) · mur HL 59,60k (29,0) · mur spot 59,56k (0,4)\n59,47–59,5 ▏              0,1   prix\n━━ prix 59 471 $ · 17:14 ━━\n59,0–59,47 ▏              0,3   prix mur HL 59,40k (24,4) · 59k\n58,5–59,0  ██████▉       51,2  −0,8% ◆ HL 3,1 (2 pos.) · mur spot 58,50k (1,8) · bas 24 h 58,94k\n58,0–58,5  ███████▍      54,8  −1,6% ◆ HL 1,5 (1 pos.) · mur spot 58,30k (1,1) · S1 jour 58,27k · 58k\n57,5–58,0  ███████▉      58,2  −2,5%\n57,0–57,5  ██████████▍   77,0  −3,3% bas 7 j 57,30k · 57k\n56,5–57,0  ████████████  89,0  −4,2% ◀ pic · ◆ HL 19,7 (1 pos.)\n56,0–56,5  ██████▌       48,4  −5,0% 56k\n┄┄ −5 % ┄┄ en dessous : contexte (░) ┄┄\n55,5–56,0  ░░░░░░░░░     65,7  −5,8% ◆ HL 6,0 (1 pos.) · S1 sem. 55,60k\n55,0–55,5  ░░░░░░░       50,0  −6,7% bas 30 j 55,13k · 55k\n54,5–55,0  ░░░░░░░░░     65,9  −7,5%\n54,0–54,5  ░░░░░         38,7  −8,4% 54k\n53,5–54,0  ░░░░░░░       52,5  −9,2%\n▼ longs à liquider"
  },
  "etf_flows": {
   "fetched_at": "2026-11-28T17:07:23+01:00",
@@ -3481,27 +3481,27 @@
   {
    "value": 61726.65,
    "kind": "pivot_day_R1",
-   "dist_pct": 3.88
+   "dist_pct": 3.89
   },
   {
    "value": 60647.08,
    "kind": "pivot_week_P",
-   "dist_pct": 2.06
+   "dist_pct": 2.07
   },
   {
    "value": 60259.51,
    "kind": "pivot_day_P",
-   "dist_pct": 1.41
+   "dist_pct": 1.42
   },
   {
    "value": 58270.11,
    "kind": "pivot_day_S1",
-   "dist_pct": -1.94
+   "dist_pct": -1.93
   },
   {
    "value": 57300.38,
    "kind": "low_7d",
-   "dist_pct": -3.57
+   "dist_pct": -3.56
   },
   {
    "value": 55598.0,
@@ -3544,7 +3544,7 @@
     ],
     "n_families": 2,
     "side": "above",
-    "dist_pct": 0.97
+    "dist_pct": 0.98
    },
    {
     "lo": 61727,
@@ -3565,7 +3565,7 @@
     ],
     "n_families": 1,
     "side": "above",
-    "dist_pct": 3.88
+    "dist_pct": 3.89
    },
    {
     "lo": 64603,
@@ -3610,7 +3610,7 @@
     ],
     "n_families": 5,
     "side": "above",
-    "dist_pct": 8.72
+    "dist_pct": 8.73
    }
   ],
   "below": [
@@ -3633,7 +3633,7 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -1.94
+    "dist_pct": -1.93
    },
    {
     "lo": 57300,
@@ -3654,7 +3654,7 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -3.57
+    "dist_pct": -3.56
    },
    {
     "lo": 55000,
@@ -3695,12 +3695,12 @@
  },
  "rsi": {
   "d": {
-   "value": 26.14,
+   "value": 26.13,
    "min_30d": 19.52,
    "max_30d": 51.25
   },
   "h": {
-   "value": 40.52,
+   "value": 40.44,
    "min_24h": 30.01,
    "max_24h": 45.79
   }
@@ -3780,7 +3780,7 @@
      "rvol": 0.212,
      "cvd_btc": 28.3,
      "oi_change_pct": 0.349,
-     "price_now_vs_level_pct": -0.96
+     "price_now_vs_level_pct": -0.97
     },
     "weekend": true
    }
@@ -3864,7 +3864,7 @@
       "rvol": 0.881,
       "cvd_btc": -130.9,
       "oi_change_pct": 0.185,
-      "price_now_vs_level_pct": -0.96
+      "price_now_vs_level_pct": -0.97
      },
      "weekend": false
     }
@@ -3873,19 +3873,19 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-11-28T13:20:00+01:00",
-   "price_chg_pct": 0.11,
-   "oi_chg_pct": -0.49,
-   "cvd_btc": 93.0,
-   "funding_pct": 0.003012,
+   "since": "2026-11-28T13:25:00+01:00",
+   "price_chg_pct": 0.27,
+   "oi_chg_pct": -0.52,
+   "cvd_btc": 93.1,
+   "funding_pct": 0.002944,
    "quadrant": "indéterminé"
   },
   "24h": {
-   "since": "2026-11-27T17:20:00+01:00",
-   "price_chg_pct": -0.87,
-   "oi_chg_pct": -0.01,
-   "cvd_btc": -251.5,
-   "funding_pct": 0.006083,
+   "since": "2026-11-27T17:25:00+01:00",
+   "price_chg_pct": -1.03,
+   "oi_chg_pct": 0.04,
+   "cvd_btc": -257.0,
+   "funding_pct": 0.006056,
    "quadrant": "indéterminé"
   }
  },
@@ -3906,8 +3906,8 @@
  "mining": {
   "difficulty": 145088938867954.3,
   "hashrate_ehs": 1008.7,
-  "next_adjustment_pct": -7.46,
-  "next_adjustment_at": "2026-12-12T10:32:50+01:00",
+  "next_adjustment_pct": -7.52,
+  "next_adjustment_at": "2026-12-12T10:50:08+01:00",
   "next_adjustment_height": 979776,
   "remaining_blocks": 1824,
   "epoch_progress_pct": 9.52,
@@ -3922,7 +3922,8 @@
    "chg_pct": 1.59,
    "last_at": "2026-11-28T23:40:04+01:00",
    "market_state": "CLOSED",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   },
   "nq": {
    "symbol": "@ND.1",
@@ -3931,7 +3932,8 @@
    "chg_pct": 2.51,
    "last_at": "2026-11-28T23:39:01+01:00",
    "market_state": "CLOSED",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   },
   "vix": {
    "symbol": ".VIX",
@@ -3940,7 +3942,8 @@
    "chg_pct": -11.16,
    "last_at": "2026-11-27T22:15:00+01:00",
    "market_state": "CLOSED",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   },
   "dxy": {
    "symbol": ".DXY",
@@ -3949,7 +3952,8 @@
    "chg_pct": 0.36,
    "last_at": "2026-11-27T23:00:00+01:00",
    "market_state": "CLOSED",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   },
   "us10y": {
    "symbol": "US10Y",
@@ -3959,7 +3963,8 @@
    "last_at": "2026-11-27T20:30:00+01:00",
    "chg_bp": 8.8,
    "market_state": "CLOSED",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   }
  },
  "hourly_24h": [
