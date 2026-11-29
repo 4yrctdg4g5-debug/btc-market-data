@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-11-29T21:30:39+01:00",
+ "snapshot_at": "2026-11-29T21:40:49+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -32,13 +32,13 @@
   "volume_read.profile_text": "texte brut : en-tête « Profil 24 h (spot) · prix k$ · vol. M$ » et « ▲▼ imbalance · VAL→VAH : 70 % du volume » (40 caractères au plus), puis le profil 24 h, une ligne par pas de 250 $, prix décroissants ; partie fixe de 44 caractères (largeur d'écran d'un iPhone en portrait, comme liquidity.ladder_text) : « <bas de la ligne en k$, 2 décimales, virgule (59,25)> <barre><M$ sur 4> <▲/▼><imbalance>% sur 4 », barre de 29 cellules pour la ligne POC (44 − prix 5 − 10), en huitièmes, colonnes alignées ; puis, après une espace et au-delà des 44 caractères (défilement horizontal), les repères séparés par une espace : ◀ POC, VAH (ligne du bord haut), VAL (ligne du bord bas), creux (la flèche ◀ n'est jamais retirée) ; ligne « ━━ prix <prix entier> $ · <HH:MM du snapshot, Paris> ━━… » complétée par des ━ jusqu'à 44 caractères, juste au-dessus de la ligne qui contient le prix s'il est dans sa moitié haute, juste en dessous sinon ; révisé le 28/11/2026 (k$, ligne du prix à la place de ◆, puis largeur d'écran 44, barre de 29)",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 60325.43,
- "price_hl": 60324.0,
- "hl_vs_binance_pct": -0.002,
+ "price": 60265.12,
+ "price_hl": 60263.0,
+ "hl_vs_binance_pct": -0.004,
  "change_pct": {
-  "24h": 1.75,
-  "7d": -0.5,
-  "30d": -21.66
+  "24h": 1.71,
+  "7d": -0.64,
+  "30d": -21.73
  },
  "high_24h": 61000.0,
  "low_24h": 58237.0,
@@ -52,25 +52,25 @@
   },
   "current_hour": {
    "start": "2026-11-29T21:00:00+01:00",
-   "elapsed_min": 31,
-   "volume_usdt": 12851123,
+   "elapsed_min": 41,
+   "volume_usdt": 14162766,
    "avg20_same_hour_usdt": 51265419,
-   "rvol": 0.251,
-   "rvol_prorata": 0.491,
+   "rvol": 0.276,
+   "rvol_prorata": 0.406,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": -46.7,
    "yesterday_date": "2026-11-28",
-   "today": 47.2,
+   "today": 47.8,
    "today_since": "2026-11-29T00:00:00+01:00",
    "today_hours": 22
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 896502224,
-  "perp_usdt": 8407379894,
-  "perp_spot_ratio": 9.378
+  "spot_usdt": 896711310,
+  "perp_usdt": 8407249957,
+  "perp_spot_ratio": 9.376
  },
  "volume_read": {
   "hourly": [
@@ -728,7 +728,7 @@
     "min": 7.505,
     "max": 12.082,
     "n": 9,
-    "current": 9.378,
+    "current": 9.376,
     "current_vs_median": 0.872
    },
    "hl_share": {
@@ -736,15 +736,15 @@
     "min": 0.2261,
     "max": 0.2925,
     "n": 9,
-    "current": 0.366,
-    "current_vs_median": 1.46
+    "current": 0.3661,
+    "current_vs_median": 1.461
    },
    "spot_usdt": {
     "median": 1261626050,
     "min": 553916838,
     "max": 2840797019,
     "n": 9,
-    "current": 896502224,
+    "current": 896711310,
     "current_vs_median": 0.711
    }
   },
@@ -999,21 +999,21 @@
   },
   "current_hour_reliable": true,
   "timeline_text": "Volume 24 h (spot) vs normale de l'heure\n▕ normale · RVOL · ▲▼ imbalance · prix\n── US 28/11 ──\n21h █▏     ▕                 0,14 ▲13% −0,1%\n── Nuit 28/11 ──\n22h █▊     ▕                 0,22 ▼14%  0,0%\n23h █████▏ ▕                 0,63 ▼ 2% +0,2%\n00h █████▊ ▕                 0,71 ▼ 1% −0,1%\n── Asie 29/11 ──\n01h █▏     ▕                 0,14 ▼ 9% −0,2%\n02h █▍     ▕                 0,17 ▼12%  0,0%\n03h █▎     ▕                 0,16 ▲16% +0,2%\n04h █      ▕                 0,12 ▲ 6% −0,1%\n05h █▏     ▕                 0,14 ▼ 4% +0,1%\n06h ███▋   ▕                 0,45 ▲29% +0,4%\n07h ███████▊█▏               1,14 ▲ 9% −0,2%\n08h █▍     ▕                 0,17 ▼17% −0,1%\n── Europe 29/11 ──\n09h ███████▊███▋             1,45 ▼26% −1,1%\n10h ██████▌▕                 0,81 ▲13% −0,1%\n11h ███████▊                 1,00 ▼ 5% −0,2%\n12h ███████▊█▌               1,19 ▲24% +1,0%\n13h ███████▊█▏               1,14 ▼19% −0,2%\n14h ███████▊████▊            1,59 ▼ 1% +1,2%\n── US 29/11 ──\n15h ████   ▕                 0,50 ▲13% +0,4%\n16h █▉     ▕                 0,23 ▲ 4% +0,1%\n17h ██▌    ▕                 0,31 ▼ 3% +0,2%\n18h ██▌    ▕                 0,31   0% −0,1%\n19h ███████▊█████▌           1,70 ▲ 8% +0,9%\n20h ███    ▕                 0,37   0% −0,3%",
-  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n61,00                                 0\n60,75 ██▊                            18 ▲ 8%\n60,50 ████▌                          29 ▲ 5%\n60,25 ███▉                           26 ▲ 6%\n━━ prix 60 325 $ · 21:30 ━━━━━━━━━━━━━━━━━━━\n60,00 ███████████▉                   78 ▲ 4%\n59,75 █████████████▏                 86 ▲ 3% VAH\n59,50 ████████████████▍             107 ▲ 7%\n59,25 █████████████████████████████ 190 ▲ 1% ◀ POC\n59,00 ████████████████▋             109 ▼ 9%\n58,75 ████████████████▍             107 ▼ 6%\n58,50 ██████████████▌                95 ▼ 1% VAL\n58,25 █████▉                         38 ▼ 6%\n58,00 ▎                               1 ▼ 5%"
+  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n61,00                                 0\n60,75 ██▊                            18 ▲ 8%\n60,50 ████▌                          29 ▲ 5%\n60,25 ███▉                           26 ▲ 6%\n━━ prix 60 265 $ · 21:40 ━━━━━━━━━━━━━━━━━━━\n60,00 ███████████▉                   78 ▲ 4%\n59,75 █████████████▏                 86 ▲ 3% VAH\n59,50 ████████████████▍             107 ▲ 7%\n59,25 █████████████████████████████ 190 ▲ 1% ◀ POC\n59,00 ████████████████▋             109 ▼ 9%\n58,75 ████████████████▍             107 ▼ 6%\n58,50 ██████████████▌                95 ▼ 1% VAL\n58,25 █████▉                         38 ▼ 6%\n58,00 ▎                               1 ▼ 5%"
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 99737.864,
-   "open_interest_usd": 6014193199,
-   "open_interest_change_24h_btc": 994.392,
-   "open_interest_change_24h_pct": 1.01,
-   "open_interest_24h_ago_at": "2026-11-28T21:30:00+01:00",
-   "open_interest_change_1h_btc": 79.373,
-   "open_interest_change_1h_pct": 0.08,
-   "open_interest_1h_ago_at": "2026-11-29T20:30:00+01:00",
+   "open_interest_btc": 99742.141,
+   "open_interest_usd": 6008638005,
+   "open_interest_change_24h_btc": 968.327,
+   "open_interest_change_24h_pct": 0.98,
+   "open_interest_24h_ago_at": "2026-11-28T21:40:00+01:00",
+   "open_interest_change_1h_btc": -62.556,
+   "open_interest_change_1h_pct": -0.063,
+   "open_interest_1h_ago_at": "2026-11-29T20:40:00+01:00",
    "funding": {
-    "current_pct": 0.008577,
-    "current_annualized_pct": 9.39,
+    "current_pct": 0.008894,
+    "current_annualized_pct": 9.74,
     "next_funding_at": "2026-11-30T01:00:00+01:00",
     "interval_h": 8,
     "previous": [
@@ -1053,18 +1053,18 @@
    }
   },
   "hyperliquid": {
-   "oracle": 60322.5,
-   "open_interest_btc": 42321.982,
-   "open_interest_usd": 2553031229,
+   "oracle": 60265.0,
+   "open_interest_btc": 42282.229,
+   "open_interest_usd": 2548053949,
    "funding_hourly_pct": 0.00125,
    "funding_annualized_pct": 10.95,
-   "volume_24h_usd": 3076970796,
-   "premium_vs_binance_pct": -0.002
+   "volume_24h_usd": 3078074891,
+   "premium_vs_binance_pct": -0.004
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-11-29T21:30:39+01:00",
+  "fetched_at": "2026-11-29T21:40:49+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -1085,12 +1085,12 @@
   "1h": {
    "long_usd": 477916,
    "short_usd": 319055,
-   "since": "2026-11-29T20:31:00+01:00"
+   "since": "2026-11-29T20:41:00+01:00"
   },
   "24h": {
-   "long_usd": 25334563,
+   "long_usd": 25334208,
    "short_usd": 48726641,
-   "since": "2026-11-28T21:31:00+01:00"
+   "since": "2026-11-28T21:41:00+01:00"
   },
   "last_liquidation_at": "2026-11-29T21:21:00+01:00"
  },
@@ -3318,8 +3318,8 @@
   ]
  },
  "market_context": {
-  "fetched_at": "2026-11-29T21:09:05+01:00",
-  "price_eur": 55224.37,
+  "fetched_at": "2026-11-29T21:39:07+01:00",
+  "price_eur": 55078.13,
   "price_eur_source": "binance BTCEUR",
   "eurusd_ecb": {
    "rate": 1.0957,
@@ -3329,25 +3329,25 @@
   "ath": {
    "usd": 126080.0,
    "date": "2025-10-06T12:57:42+02:00",
-   "price_ref_usd": 60436.0,
-   "dist_pct": -52.07,
+   "price_ref_usd": 60234.0,
+   "dist_pct": -52.23,
    "source": "coingecko"
   },
   "global": {
-   "btc_dominance_pct": 58.74,
-   "total_market_cap_usd": 2065952839420,
-   "total_market_cap_change_24h_pct": -2.55,
-   "updated_at": "2026-11-29T21:01:51+01:00",
+   "btc_dominance_pct": 58.72,
+   "total_market_cap_usd": 2060938439843,
+   "total_market_cap_change_24h_pct": -2.77,
+   "updated_at": "2026-11-29T21:31:55+01:00",
    "source": "coingecko"
   },
   "open_interest": {
    "source": "coinalyze",
-   "total_usd": 14831064560,
+   "total_usd": 14799670937,
    "by_market_usd": {
-    "Binance": 6994068468,
-    "Bybit": 4790315647,
-    "Huobi": 430639124,
-    "OKX": 2616041321
+    "Binance": 6970878684,
+    "Bybit": 4795293561,
+    "Huobi": 429147925,
+    "OKX": 2604350767
    },
    "symbols": [
     "BTCUSDT_PERP.A",
@@ -3359,13 +3359,13 @@
     "BTCUSDT_PERP.4",
     "BTCUSD_PERP.4"
    ],
-   "updated_at": "2026-11-29T21:09:06+01:00"
+   "updated_at": "2026-11-29T21:39:06+01:00"
   }
  },
  "news_candidates": {
-  "fetched_at": "2026-11-29T21:09:05+01:00",
+  "fetched_at": "2026-11-29T21:39:07+01:00",
   "window_h": 36,
-  "count": 51,
+  "count": 50,
   "per_source": {
    "coindesk": 7,
    "theblock": 4,
@@ -3383,6 +3383,28 @@
   },
   "items": [
    {
+    "published_at": "2026-11-29T21:22:01+01:00",
+    "source": "cnbc",
+    "title": "What Jensen Huang says next week is pivotal for the AI trade. Here's what's ahead",
+    "link": "https://www.cnbc.com/2026/11/29/stock-market-next-week-outlook-for-nov-30-dec-4-2026.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-11-29T21:13:53+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Yemen's Houthis say they attacked Saudi Arabia's Jeddah port",
+    "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOTlZHa0o4YTdXZkgwYlJwQ2lmQ3ZvQ3FGOHZxcVZ5T281WGl5YUI1RE83NExhSmxEOVM2UEpjakoxWDhhMkdFY205VjNycnZuSGVKTlhJcjFsTXpvblVWRnJVVmF0ankyQXFQY0NiNU13aVU1cks5WFZNS2x4clpxZ1VzRmVuWVhUSElHT1JqZV94MjMwcGpwaF9QamRXRWtKRE41T19yQnVRZzVsR292NUZTbFl0NjNsMzItS0N0QWlVQUoxc3dJeFJRSQ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-11-29T21:10:34+01:00",
+    "source": "cnbc",
+    "title": "Musk's SpaceX denies Post report Iran used Starlink against U.S. forces, demands retraction",
+    "link": "https://www.cnbc.com/2026/11/29/elon-musk-spacex-starlink-iran-us-military.html",
+    "also_in": []
+   },
+   {
     "published_at": "2026-11-29T21:05:52+01:00",
     "source": "cnbc",
     "title": "Polls close in Spain’s election that could pull Madrid closer to Trump’s Washington",
@@ -3390,18 +3412,17 @@
     "also_in": []
    },
    {
+    "published_at": "2026-11-29T20:55:37+01:00",
+    "source": "cnbc",
+    "title": "'Hunger Games' feasts at lackluster Thanksgiving box office",
+    "link": "https://www.cnbc.com/2026/11/29/hunger-games-thanksgiving-box-office-2026.html",
+    "also_in": []
+   },
+   {
     "published_at": "2026-11-29T20:53:07+01:00",
     "source": "theblock",
     "title": "Leading cryptography researchers launch group for disclosing cryptographic breaks",
     "link": "https://www.theblock.co/news/ecosystems/2026-11-29-leading-cryptography-researchers-launch-group-for-disclosing-cryptographic-breaks-447622",
-    "also_in": []
-   },
-   {
-    "published_at": "2026-11-29T20:50:22+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Italy close in on fourth consecutive Davis Cup title as Musetti wins opener",
-    "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPNjA2YmZ1WW1WOWc3RWxKb3k0ZEZteGNfOVlTRmdCdmN4R0gzdm04SWtiRGp1N25QVXE0NTlkTW04Y1cyZEZMWjFXc2NmUkhTUGxUaXhvZC1hb3ZMcUZ1Q05Qc0hDMHdjNnFJOXhtM1FXaFZOdWNRLTVXU0JGT1RrbUZOWVFiRnRoVWhWeGVyTThfR1dVdXR4RGVSM0lYTWZkYjRHZFlOalpDMXBpb3AwNjJQQldHTG8?oc=5",
-    "link_resolved": false,
     "also_in": []
    },
    {
@@ -3413,12 +3434,14 @@
     "also_in": []
    },
    {
-    "published_at": "2026-11-29T20:29:19+01:00",
+    "published_at": "2026-11-29T20:13:52+01:00",
     "source": "reuters_via_google_news",
-    "title": "New Mexico State fires coach Tony Sanchez after 3 losing seasons",
-    "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOQ1VSZlNzRm5jcjl3NHIyN1dvc196VHhDb2F1QUd2STlxTTFxLWUyVkJOakFrOURxYVIxZkVHUXh3WXREeTFTNHhZMVcxd3VadERRLWVHMVBvdUZMUHhfa09pY3RTRXBsQnZLOFJYODlHY3BhbVB6RDU2MEpVclc3Z1JZeDdJRzAwWjltWE1NTGxqeTlIekxvc2xLejlKYTZaeElWNy1wb2VBb2tEaDFtakNB?oc=5",
+    "title": "OPEC+ fails to make progress on key 2027 decisions as rifts emerge",
+    "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNLVd0djVRVUhUenVMUUhzbUtiV1JDbEozenJyMTNwUHRuMFdQdi16bGVrT0Y4SFN2UmFIcG1YSC0tYWRTVWdKLThRUUY3dGFHano0XzlLeUNmelIxS0pGR0xHdVpKVXIwTVNPdTByQ3M5MjFGMDV2VngySXJzM3ZoTG1tOWFaeDdyRTJJcUtHMUxHNFNvcVhqa2hxZHZtaUNsZWRRcFRlbTlMVVgtUEQ5Sm9xRHpCYl92Ync?oc=5",
     "link_resolved": false,
-    "also_in": []
+    "also_in": [
+     "cnbc"
+    ]
    },
    {
     "published_at": "2026-11-29T20:09:43+01:00",
@@ -3437,13 +3460,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-11-29T19:46:46+01:00",
-    "source": "cnbc",
-    "title": "Musk's SpaceX denies Post report Iran used Starlink against U.S. forces, demands retraction",
-    "link": "https://www.cnbc.com/2026/11/29/elon-musk-spacex-starlink-iran-us-military.html",
-    "also_in": []
-   },
-   {
     "published_at": "2026-11-29T19:29:39+01:00",
     "source": "reuters_via_google_news",
     "title": "Antonelli wins in Qatar as debris dashes Russell's hopes",
@@ -3459,6 +3475,14 @@
     "also_in": []
    },
    {
+    "published_at": "2026-11-29T19:12:13+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Israel to seek death penalty for Palestinian in first case under amended law",
+    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPYXdheGFsRlAwR1htU3RiZXlJTkdtN2E4dmh6NGI0ZFhVV1kyTWlPMWt5cnZqTGY5aXlodGNyUTJ0cnRIRHV3aFhtTDdjYWo0UFBteV8wa1JZUHFhSHBtVnRiZXhoMmd2RmZ2cktmYWQyX2otQmt6T3lYcVZPZXk5RUhibFNvTUVqZkkyNjJ1UlN5Z2thSXA4SHhfQWRWc0p1eU9tcUpwcmRGZEQ1SDAyNXUxaGRUNUtQSUxkSQ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
     "published_at": "2026-11-29T18:54:57+01:00",
     "source": "cnbc",
     "title": "I’m a psychologist who studies couples: Stop saying ‘I’m sorry if that upset you’—how to apologize to your partner",
@@ -3470,6 +3494,14 @@
     "source": "reuters_via_google_news",
     "title": "Greece faces 'most difficult' migrant influx as hundreds rescued or arrive on Crete",
     "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPZjFoNFlYVXRyMHA2czI5aWZzdUZmTE1jb24yTGtFUDdBQnhhVHVRd1A2c3FhOE56ODZLNEg0T0dpeDZ0TkpXNEJzQnhzSWhaazlMdGlEcTU3WWhZMXJFYmROV1VTM0FjWVBBX2N2dzhFQmI5OUJZdUR0MS1SN3lzUFNpdldXWXF5RkRxa1R5cVNPWllFdzdwZ1gxTUlJVUloRWFHMzY3dzdCb0diNEpRa1B3N0hiS192N1E?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-11-29T18:48:44+01:00",
+    "source": "reuters_via_google_news",
+    "title": "- Reuters",
+    "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPU18wVWI5VmhHMDNPN0h6cTFtVmpCSXFSRmdoOWpqRTl4UWd5ODhHdlZpemc2MlVONktxSk5TVWRISDRubnpZUV81T3RzMHR4WkRXUTNBSFZ2U1BHNmRvNmZyMmpfVy0teGg4ZFhOaHZVdWlDSzBmYTlUMmxGanFyNHpKSUJIRXJodF9hM3pQcDdNbUdPcnRqdmJXTGFIeFNJWVFoVi1qRQ?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3490,34 +3522,10 @@
     "also_in": []
    },
    {
-    "published_at": "2026-11-29T18:26:56+01:00",
-    "source": "reuters_via_google_news",
-    "title": "OPEC+ fails to make progress on key 2027 decisions as rifts emerge",
-    "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNLVd0djVRVUhUenVMUUhzbUtiV1JDbEozenJyMTNwUHRuMFdQdi16bGVrT0Y4SFN2UmFIcG1YSC0tYWRTVWdKLThRUUY3dGFHano0XzlLeUNmelIxS0pGR0xHdVpKVXIwTVNPdTByQ3M5MjFGMDV2VngySXJzM3ZoTG1tOWFaeDdyRTJJcUtHMUxHNFNvcVhqa2hxZHZtaUNsZWRRcFRlbTlMVVgtUEQ5Sm9xRHpCYl92Ync?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
     "published_at": "2026-11-29T18:13:43+01:00",
     "source": "reuters_via_google_news",
     "title": "Spanish voter turnout at 68% at 6 p.m. - higher than in 2023 election",
     "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPUll6WTRWUXlXX29fcFNYX0staU9keWpsWVZTWU5jMzBiNDhPczhmVV9vNnpUM0ZnQlVBR19hTWt1a3lZNjVtbHVUeDVKZ3UwLXlFZG9SM0hmSFVCWVpkYjRxeWlaX2pLSnJWOTllbU1fclZ6UFg1b1pNLTBLVUFlcU9Ud1RVc1ZmTUZkZEplOFc1RUdIVktoSGZRRUttY0lkMDZtcmROWQ?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-11-29T18:05:59+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Sirius snatch Swedish title with final-day win as Hammarby falter at finish line",
-    "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNY3BtUllYZnpScUxzaUotMVhYaHZlTlVnUU5MNlQ5SWJaelAxcFFQUHZKdF9uLXkzSVRNUHlQTU1DWDZQQ0xHT2RRYV9CdVNnYjJUVlFMS01uM1VFQV9CQ3dJODJ3dzEyUkNMbXg0Qm5HZXdDcFlVMWVhTkxQWUlZYjJNMURKZEwwc1ZidzR2S2t2LTFKT1EyWmVsSm84NTh0VGIwYmNYY1VYT0ZLYmd4WHdRU0d2dnI1RWpWeFJqRmNGdw?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-11-29T17:42:09+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Marquez bows out of MotoGP with tears and tributes but on his own terms",
-    "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQZG54Sk51UHIxNU1hWnhqYWFjMnRMVjR6OTNXR0lyWnZDSmpqdk9QZEszV21FMnlNczZBTkhnTFdTeU9pNUFPLWk4SlBHQmljVkRldkM1WEpMVHUyNUpsNmYwUXZZTjJqSkx4NkdPbnVFMEgyS1NUNTk4dHVzbWdxdVZzTndfZnJpY2h3Q19HclVrNEd5Z1pza2VlQVZsOVRnM3c?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3561,14 +3569,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-11-29T16:36:19+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Bayern keeper Neuer expects to retire at end of the season",
-    "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxORXUxd0ZhZ0UwazhsZ28za3RlV2U5b3VaZWtwSThfRHd1RXYyeDhuSy1nS1FDZEVVWVkyQzRuSVljRjlDa0lJWUFWNUtPcWtvNm9leVRGUXpvb19vNXJXZVBXQkRRajJ2Ymk0alRDQnFuUXJoMTFNank2TTl6Wm5ybmJlRkJNeDR3TWRrMDk0aWZjVFB6bDNsd1hJbw?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
     "published_at": "2026-11-29T16:04:12+01:00",
     "source": "reuters_via_google_news",
     "title": "Emerging markets will overtake developed economies by 2034, report says",
@@ -3577,10 +3577,10 @@
     "also_in": []
    },
    {
-    "published_at": "2026-11-29T14:49:50+01:00",
+    "published_at": "2026-11-29T15:35:44+01:00",
     "source": "reuters_via_google_news",
-    "title": "Cross-country skiing-Norway and Sweden sweep season opener amid concerns over sport's appeal",
-    "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPTlV6WW5sSUk1ZXE3VUFkenowUWtLVl9HSDdJN0xkRkRULTA2QWktZWZleENkczZFWF9sMHlXZjl1WnVkTHZmcmU4LTlfNlpzbFJHWW8wVUo3T1E3cXRXMlRZVTV0UnBGalFRNkVNbG92NHZQeEhnQlhsVTRrVGJaby1Sejk2TUtkZERJaWJPRVlBRkg5OHhpbmN3emh0TUh5WDFSdXZ6cGZxcE1SS3MtOFEwMlpQWHkwTEZWUTJIajU?oc=5",
+    "title": "Iran presses for border security as Iraqi security official visits Tehran",
+    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNMmtWVENkdzUwWUY2aU5DTllLSklrdEtFS3o4ekwwamJmWHY2d2tiNzNldk5CS3NETVFSX0VZckE5SWlmWkxwLXBYNldXVHJCMHc4VnBpNWI3VHFNYkZXbVd3dVJ1QV9aLWl0S1k4UFhEaEs4N2h6QlowM0Y2Z1VhTElUTFUtSlpyUXJBeTZNOWMtY3dsY1VCSGlFSVJ1ellKbGR5Y1VkWFJJcXV0UjdIYldCSEpXTkg0eGVISQ?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3613,17 +3613,19 @@
     "also_in": []
    },
    {
-    "published_at": "2026-11-29T13:22:40+01:00",
-    "source": "cnbc",
-    "title": "The AI trade is faltering. Analysts like these stocks that don't depend on the technology",
-    "link": "https://www.cnbc.com/2026/11/29/ai-trade-defensive-stocks-analyst-picks.html",
+    "published_at": "2026-11-29T13:25:57+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Ebola deaths in Congo exceed 6,000, government data show",
+    "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNaW9LWmRkbXU0N0xYX1JuWkVYVjhpTkliblIwSmZYa0pLWEU3S2w0ektOQlFqVW03bWgyTkxZV1JVeVFLQWhHZ0xTakt0aHRUV1VPY0FhNzFIMm1JLW1hVDhfUTlEOVdwMFIycUpLdEhPLVhoRTBIUEJROXFjWFNjY3pDYlFBbVNiVnV6OERzMTJadjlwR09Vd29pN0lwNWQ3dmF6eWdVcHR4LUxvM0Y1QkhCRHllMnFWSmRHbXZBR2UzQQ?oc=5",
+    "link_resolved": false,
     "also_in": []
    },
    {
-    "published_at": "2026-11-29T13:06:03+01:00",
-    "source": "cnbc",
-    "title": "OPEC+ set to keep oil output unchanged as Iran war, capacity rifts persist",
-    "link": "https://www.cnbc.com/2026/11/29/opec-oil-output-iran-war.html",
+    "published_at": "2026-11-29T13:22:31+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Iran's supreme leader orders intelligence ministry overhaul",
+    "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNem0tdVpsLUNBOTdVUXdSV181V05pSkgxNVl5eGp6M3luUnAwRlc4SXMxWkNSV0NrYWJqQmZsOHg2Ui1GYVBRVGJUY0JfcHVtaDV0eGhGSFN5VHN0M2VBZktyeHJ0Mk1kMkJHSDZQVWlDNmdVMF9WNkFCS0JkeHhZTWJuQUxCaHA2NExpbi1ldnZkM0dPNW5WZ3d2U2RGZ3BOa25XSTM5RVBiWEZEdGQwT253?oc=5",
+    "link_resolved": false,
     "also_in": []
    },
    {
@@ -3732,13 +3734,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-11-28T15:00:01+01:00",
-    "source": "cnbc",
-    "title": "AI data center boom strains construction labor across the U.S.",
-    "link": "https://www.cnbc.com/2026/11/28/ai-data-center-construction-worker-shortage-texas.html",
-    "also_in": []
-   },
-   {
     "published_at": "2026-11-28T15:00:00+01:00",
     "source": "coindesk",
     "title": "Bybit’s $1.4 billion hack postmortem is ready. You won’t get to see it.",
@@ -3820,32 +3815,32 @@
   {
    "value": 64635.01,
    "kind": "ema21",
-   "dist_pct": 7.14
+   "dist_pct": 7.25
   },
   {
    "value": 64603.12,
    "kind": "high_7d",
-   "dist_pct": 7.09
+   "dist_pct": 7.2
   },
   {
    "value": 60647.08,
    "kind": "pivot_week_P",
-   "dist_pct": 0.53
+   "dist_pct": 0.63
   },
   {
    "value": 60144.15,
    "kind": "pivot_day_R1",
-   "dist_pct": -0.3
+   "dist_pct": -0.2
   },
   {
    "value": 59539.36,
    "kind": "pivot_day_P",
-   "dist_pct": -1.3
+   "dist_pct": -1.2
   },
   {
    "value": 58812.7,
    "kind": "pivot_day_S1",
-   "dist_pct": -2.51
+   "dist_pct": -2.41
   }
  ],
  "levels_zones": {
@@ -3896,7 +3891,7 @@
     ],
     "n_families": 5,
     "side": "above",
-    "dist_pct": 7.09
+    "dist_pct": 7.2
    }
   ],
   "below": [
@@ -3919,7 +3914,7 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -5.01
+    "dist_pct": -4.92
    },
    {
     "lo": 55000,
@@ -3952,7 +3947,7 @@
     ],
     "n_families": 3,
     "side": "below",
-    "dist_pct": -7.84
+    "dist_pct": -7.74
    }
   ],
   "at_price": {
@@ -4001,12 +3996,12 @@
  },
  "rsi": {
   "d": {
-   "value": 30.48,
+   "value": 30.2,
    "min_30d": 19.52,
    "max_30d": 51.25
   },
   "h": {
-   "value": 61.73,
+   "value": 60.47,
    "min_24h": 28.28,
    "max_24h": 68.8
   }
@@ -4091,7 +4086,7 @@
      "rvol": 0.313,
      "cvd_btc": -13.4,
      "oi_change_pct": -2.104,
-     "price_now_vs_level_pct": 0.54
+     "price_now_vs_level_pct": 0.44
     },
     "weekend": true
    }
@@ -4170,7 +4165,7 @@
       "rvol": 0.212,
       "cvd_btc": 28.3,
       "oi_change_pct": null,
-      "price_now_vs_level_pct": 0.54
+      "price_now_vs_level_pct": 0.44
      },
      "weekend": true
     }
@@ -4179,19 +4174,19 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-11-29T17:30:00+01:00",
-   "price_chg_pct": 0.44,
-   "oi_chg_pct": 0.41,
-   "cvd_btc": 144.5,
-   "funding_pct": 0.008577,
+   "since": "2026-11-29T17:40:00+01:00",
+   "price_chg_pct": 0.37,
+   "oi_chg_pct": 0.43,
+   "cvd_btc": 148.1,
+   "funding_pct": 0.008894,
    "quadrant": "indéterminé"
   },
   "24h": {
-   "since": "2026-11-28T21:30:00+01:00",
-   "price_chg_pct": 1.71,
-   "oi_chg_pct": 1.01,
-   "cvd_btc": 16.9,
-   "funding_pct": 0.006171,
+   "since": "2026-11-28T21:40:00+01:00",
+   "price_chg_pct": 1.73,
+   "oi_chg_pct": 0.98,
+   "cvd_btc": 22.1,
+   "funding_pct": 0.006251,
    "quadrant": "nouveaux longs"
   }
  },
@@ -4211,9 +4206,9 @@
  },
  "mining": {
   "difficulty": 145088938867954.3,
-  "hashrate_ehs": 996.5,
-  "next_adjustment_pct": -8.93,
-  "next_adjustment_at": "2026-12-12T14:37:54+01:00",
+  "hashrate_ehs": 994.3,
+  "next_adjustment_pct": -9.09,
+  "next_adjustment_at": "2026-12-12T15:21:47+01:00",
   "next_adjustment_height": 979776,
   "remaining_blocks": 1664,
   "epoch_progress_pct": 17.46,
