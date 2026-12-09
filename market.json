@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-12-09T01:00:25+01:00",
+ "snapshot_at": "2026-12-09T01:10:35+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -32,13 +32,13 @@
   "volume_read.profile_text": "texte brut : en-tête « Profil 24 h (spot) · prix k$ · vol. M$ » et « ▲▼ imbalance · VAL→VAH : 70 % du volume » (40 caractères au plus), puis le profil 24 h, une ligne par pas de 250 $, prix décroissants ; partie fixe de 44 caractères (largeur d'écran d'un iPhone en portrait, comme liquidity.ladder_text) : « <bas de la ligne en k$, 2 décimales, virgule (59,25)> <barre><M$ sur 4> <▲/▼><imbalance>% sur 4 », barre de 29 cellules pour la ligne POC (44 − prix 5 − 10), en huitièmes, colonnes alignées ; puis, après une espace et au-delà des 44 caractères (défilement horizontal), les repères séparés par une espace : ◀ POC, VAH (ligne du bord haut), VAL (ligne du bord bas), creux (la flèche ◀ n'est jamais retirée) ; ligne « ━━ prix <prix entier> $ · <HH:MM du snapshot, Paris> ━━… » complétée par des ━ jusqu'à 44 caractères, juste au-dessus de la ligne qui contient le prix s'il est dans sa moitié haute, juste en dessous sinon ; révisé le 28/11/2026 (k$, ligne du prix à la place de ◆, puis largeur d'écran 44, barre de 29)",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 47314.68,
- "price_hl": 47291.0,
- "hl_vs_binance_pct": -0.05,
+ "price": 47388.13,
+ "price_hl": 47365.0,
+ "hl_vs_binance_pct": -0.049,
  "change_pct": {
   "24h": -0.27,
   "7d": -20.74,
-  "30d": -36.79
+  "30d": -36.66
  },
  "high_24h": 48168.0,
  "low_24h": 46191.05,
@@ -52,25 +52,25 @@
   },
   "current_hour": {
    "start": "2026-12-09T01:00:00+01:00",
-   "elapsed_min": 1,
-   "volume_usdt": 316094,
+   "elapsed_min": 11,
+   "volume_usdt": 5179640,
    "avg20_same_hour_usdt": 78655656,
-   "rvol": 0.004,
-   "rvol_prorata": 0.241,
+   "rvol": 0.066,
+   "rvol_prorata": 0.373,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": -615.8,
    "yesterday_date": "2026-12-08",
-   "today": -49.2,
+   "today": -68.1,
    "today_since": "2026-12-09T00:00:00+01:00",
    "today_hours": 2
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 1225088155,
-  "perp_usdt": 14579705973,
-  "perp_spot_ratio": 11.901
+  "spot_usdt": 1218291063,
+  "perp_usdt": 14553022513,
+  "perp_spot_ratio": 11.945
  },
  "volume_read": {
   "hourly": [
@@ -728,24 +728,24 @@
     "min": 6.344,
     "max": 11.842,
     "n": 14,
-    "current": 11.901,
-    "current_vs_median": 1.286
+    "current": 11.945,
+    "current_vs_median": 1.291
    },
    "hl_share": {
     "median": 0.2535,
     "min": 0.1889,
     "max": 0.3844,
     "n": 14,
-    "current": 0.1886,
-    "current_vs_median": 0.744
+    "current": 0.1876,
+    "current_vs_median": 0.74
    },
    "spot_usdt": {
     "median": 1407691662,
     "min": 553916838,
     "max": 6755075727,
     "n": 14,
-    "current": 1225088155,
-    "current_vs_median": 0.87
+    "current": 1218291063,
+    "current_vs_median": 0.865
    }
   },
   "profile": {
@@ -1439,24 +1439,28 @@
   },
   "current_hour_reliable": false,
   "timeline_text": "Volume 24 h (spot) vs normale de l'heure\n▕ normale · RVOL · ▲▼ imbalance · prix\n── Asie 08/12 ──\n01h ███████▊▌                1,07 ▼10% −1,0%\n02h ███████▊▎                1,04 ▲ 2% −0,2%\n03h ███████▊                 0,97 ▼ 4% −0,1%\n04h ████▌  ▕                 0,57 ▲ 3% +0,5%\n05h ██▌    ▕                 0,31 ▲11% +0,5%\n06h ████▎  ▕                 0,54 ▼ 2% +0,5%\n07h ██▌    ▕                 0,31 ▼ 4% +0,1%\n08h ███    ▕                 0,37 ▲ 4%  0,0%\n── Europe 08/12 ──\n09h ████▌  ▕                 0,56 ▲10% +0,4%\n10h ███▍   ▕                 0,42 ▲ 9% −0,6%\n11h ██▏    ▕                 0,27 ▼17% +0,1%\n12h ██▉    ▕                 0,36 ▲19% +0,6%\n13h ██▊    ▕                 0,34 ▲ 2% −0,5%\n14h ████▌  ▕                 0,56 ▼17%  0,0%\n── US 08/12 ──\n15h █████▍ ▕                 0,67 ▼15% −2,0%\n16h █████▊ ▕                 0,71 ▼11% −0,7%\n17h ███████▋                 0,95 ▼11% −0,2%\n18h ██████▊▕                 0,84 ▲ 6% +1,4%\n19h ███████▕                 0,88 ▲ 7% +1,5%\n20h █████▎ ▕                 0,66 ▼ 1% +0,1%\n21h ██▉    ▕                 0,36 ▲ 3% −0,4%\n── Nuit 08/12 ──\n22h █▊     ▕                 0,21 ▲ 7% −0,1%\n23h ██▎    ▕                 0,28 ▲12% +0,2%\n00h ██▍    ▕                 0,30 ▼ 8% −0,5%",
-  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n48,00 █▉                             19 ▲ 4%\n47,75 ███████████▏                  110 ▲ 6%\n47,50 █████████████████████████████ 284 ▼ 1% ◀ POC VAH\n47,25 █████████████████████████▉    254 ▼ 4%\n━━ prix 47 315 $ · 01:00 ━━━━━━━━━━━━━━━━━━━\n47,00 ████████████████▏             159 ▼ 2%\n46,75 ████████████████████▎         198 ▼ 3% VAL\n46,50 █████████▉                     97 ▼ 6%\n46,25 █████████▍                     92 ▼ 8%\n46,00 █▎                             13 ▼11%"
+  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n48,00 █▉                             19 ▲ 4%\n47,75 ███████████▏                  110 ▲ 6%\n47,50 █████████████████████████████ 284 ▼ 1% ◀ POC VAH\n━━ prix 47 388 $ · 01:10 ━━━━━━━━━━━━━━━━━━━\n47,25 █████████████████████████▉    254 ▼ 4%\n47,00 ████████████████▏             159 ▼ 2%\n46,75 ████████████████████▎         198 ▼ 3% VAL\n46,50 █████████▉                     97 ▼ 6%\n46,25 █████████▍                     92 ▼ 8%\n46,00 █▎                             13 ▼11%"
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 109537.201,
-   "open_interest_usd": 5180463338,
-   "open_interest_change_24h_btc": -2702.004,
-   "open_interest_change_24h_pct": -2.41,
-   "open_interest_24h_ago_at": "2026-12-08T01:00:00+01:00",
-   "open_interest_change_1h_btc": 334.721,
-   "open_interest_change_1h_pct": 0.307,
-   "open_interest_1h_ago_at": "2026-12-09T00:00:00+01:00",
+   "open_interest_btc": 109565.131,
+   "open_interest_usd": 5189880623,
+   "open_interest_change_24h_btc": -2617.317,
+   "open_interest_change_24h_pct": -2.33,
+   "open_interest_24h_ago_at": "2026-12-08T01:10:00+01:00",
+   "open_interest_change_1h_btc": 277.509,
+   "open_interest_change_1h_pct": 0.254,
+   "open_interest_1h_ago_at": "2026-12-09T00:10:00+01:00",
    "funding": {
-    "current_pct": 1.1e-05,
-    "current_annualized_pct": 0.01,
+    "current_pct": 0.000235,
+    "current_annualized_pct": 0.26,
     "next_funding_at": "2026-12-09T09:00:00+01:00",
     "interval_h": 8,
     "previous": [
+     {
+      "time": "2026-12-09T01:00:00+01:00",
+      "rate_pct": 1.1e-05
+     },
      {
       "time": "2026-12-08T17:00:00+01:00",
       "rate_pct": -0.0042
@@ -1464,47 +1468,43 @@
      {
       "time": "2026-12-08T09:00:00+01:00",
       "rate_pct": 0.002549
-     },
-     {
-      "time": "2026-12-08T01:00:00+01:00",
-      "rate_pct": -0.000416
      }
     ]
    },
    "long_short_ratio_1h": {
     "top_traders_positions": {
-     "ratio": 1.5901,
-     "long_pct": 61.39,
-     "short_pct": 38.61,
-     "time": "2026-12-09T00:00:00+01:00"
+     "ratio": 1.5823,
+     "long_pct": 61.28,
+     "short_pct": 38.72,
+     "time": "2026-12-09T01:00:00+01:00"
     },
     "top_traders_accounts": {
-     "ratio": 2.5162,
-     "long_pct": 71.56,
-     "short_pct": 28.44,
-     "time": "2026-12-09T00:00:00+01:00"
+     "ratio": 2.4758,
+     "long_pct": 71.23,
+     "short_pct": 28.77,
+     "time": "2026-12-09T01:00:00+01:00"
     },
     "all_accounts": {
-     "ratio": 2.1417,
-     "long_pct": 68.17,
-     "short_pct": 31.83,
-     "time": "2026-12-09T00:00:00+01:00"
+     "ratio": 2.1066,
+     "long_pct": 67.81,
+     "short_pct": 32.19,
+     "time": "2026-12-09T01:00:00+01:00"
     }
    }
   },
   "hyperliquid": {
-   "oracle": 47314.0,
-   "open_interest_btc": 46516.63,
-   "open_interest_usd": 2199817962,
-   "funding_hourly_pct": -0.000546,
-   "funding_annualized_pct": -4.79,
-   "volume_24h_usd": 2750157731,
-   "premium_vs_binance_pct": -0.05
+   "oracle": 47390.4,
+   "open_interest_btc": 46473.703,
+   "open_interest_usd": 2201226944,
+   "funding_hourly_pct": 4.3e-05,
+   "funding_annualized_pct": 0.37,
+   "volume_24h_usd": 2729835596,
+   "premium_vs_binance_pct": -0.049
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-12-09T01:00:25+01:00",
+  "fetched_at": "2026-12-09T01:10:35+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -1523,16 +1523,16 @@
    "BTCUSD_PERP.4"
   ],
   "1h": {
-   "long_usd": 744210,
-   "short_usd": 68794,
-   "since": "2026-12-09T00:01:00+01:00"
+   "long_usd": 729377,
+   "short_usd": 117779,
+   "since": "2026-12-09T00:11:00+01:00"
   },
   "24h": {
-   "long_usd": 41586406,
-   "short_usd": 31956156,
-   "since": "2026-12-08T01:01:00+01:00"
+   "long_usd": 41585112,
+   "short_usd": 32006378,
+   "since": "2026-12-08T01:11:00+01:00"
   },
-  "last_liquidation_at": "2026-12-09T00:59:00+01:00"
+  "last_liquidation_at": "2026-12-09T01:09:00+01:00"
  },
  "liquidity": {
   "computed_at": "2026-12-09T00:44:26+01:00",
@@ -4061,32 +4061,32 @@
   {
    "value": 49679.8,
    "kind": "lvn_90d",
-   "dist_pct": 5.0
+   "dist_pct": 4.84
   },
   {
    "value": 49380.42,
    "kind": "pivot_week_P",
-   "dist_pct": 4.37
+   "dist_pct": 4.2
   },
   {
    "value": 48424.48,
    "kind": "pivot_day_R1",
-   "dist_pct": 2.35
+   "dist_pct": 2.19
   },
   {
    "value": 47307.77,
    "kind": "pivot_day_P",
-   "dist_pct": -0.01
+   "dist_pct": -0.17
   },
   {
    "value": 46447.53,
    "kind": "pivot_day_S1",
-   "dist_pct": -1.83
+   "dist_pct": -1.98
   },
   {
    "value": 40832.87,
    "kind": "low_7d/low_30d",
-   "dist_pct": -13.7
+   "dist_pct": -13.83
   }
  ],
  "levels_zones": {
@@ -4140,7 +4140,7 @@
     ],
     "n_families": 3,
     "side": "above",
-    "dist_pct": 2.35
+    "dist_pct": 2.19
    }
   ],
   "below": [
@@ -4168,7 +4168,7 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -0.01
+    "dist_pct": -0.17
    },
    {
     "lo": 45000,
@@ -4189,7 +4189,7 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -4.89
+    "dist_pct": -5.04
    }
   ],
   "at_price": null,
@@ -4197,12 +4197,12 @@
  },
  "rsi": {
   "d": {
-   "value": 26.2,
+   "value": 26.29,
    "min_30d": 11.2,
    "max_30d": 35.9
   },
   "h": {
-   "value": 50.32,
+   "value": 51.4,
    "min_24h": 36.27,
    "max_24h": 59.35
   }
@@ -4336,19 +4336,19 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-12-08T21:00:00+01:00",
-   "price_chg_pct": -0.77,
-   "oi_chg_pct": -0.18,
-   "cvd_btc": 42.0,
-   "funding_pct": 1.1e-05,
+   "since": "2026-12-08T21:10:00+01:00",
+   "price_chg_pct": -0.9,
+   "oi_chg_pct": -0.28,
+   "cvd_btc": 25.4,
+   "funding_pct": 2.1e-05,
    "quadrant": "indéterminé"
   },
   "24h": {
-   "since": "2026-12-08T01:00:00+01:00",
-   "price_chg_pct": -0.24,
-   "oi_chg_pct": -2.41,
-   "cvd_btc": -624.8,
-   "funding_pct": -0.000547,
+   "since": "2026-12-08T01:10:00+01:00",
+   "price_chg_pct": -0.28,
+   "oi_chg_pct": -2.33,
+   "cvd_btc": -628.1,
+   "funding_pct": -0.000562,
    "quadrant": "indéterminé"
   }
  },
@@ -4369,8 +4369,8 @@
  "mining": {
   "difficulty": 145088938867954.3,
   "hashrate_ehs": 986.3,
-  "next_adjustment_pct": -6.33,
-  "next_adjustment_at": "2026-12-12T05:12:25+01:00",
+  "next_adjustment_pct": -6.38,
+  "next_adjustment_at": "2026-12-12T05:25:23+01:00",
   "next_adjustment_height": 979776,
   "remaining_blocks": 428,
   "epoch_progress_pct": 78.77,
@@ -4385,7 +4385,8 @@
    "chg_pct": -0.37,
    "last_at": "2026-12-09T00:50:27+01:00",
    "market_state": "REGULAR",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   },
   "nq": {
    "symbol": "@ND.1",
@@ -4394,7 +4395,8 @@
    "chg_pct": -0.51,
    "last_at": "2026-12-09T00:50:29+01:00",
    "market_state": "REGULAR",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   },
   "vix": {
    "symbol": ".VIX",
@@ -4403,7 +4405,8 @@
    "chg_pct": -6.15,
    "last_at": "2026-12-08T22:15:01+01:00",
    "market_state": "REGULAR",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   },
   "dxy": {
    "symbol": ".DXY",
@@ -4412,7 +4415,8 @@
    "chg_pct": 0.0,
    "last_at": "2026-12-08T23:00:00+01:00",
    "market_state": "CLOSED",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   },
   "us10y": {
    "symbol": "US10Y",
@@ -4422,7 +4426,8 @@
    "last_at": "2026-12-09T01:00:27+01:00",
    "chg_bp": 1.0,
    "market_state": "REGULAR",
-   "source": "cnbc"
+   "source": "cache",
+   "cached_from": "cnbc"
   }
  },
  "hourly_24h": [
