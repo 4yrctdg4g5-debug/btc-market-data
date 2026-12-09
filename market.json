@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-12-09T10:26:36+01:00",
+ "snapshot_at": "2026-12-09T10:36:47+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -32,13 +32,13 @@
   "volume_read.profile_text": "texte brut : en-tête « Profil 24 h (spot) · prix k$ · vol. M$ » et « ▲▼ imbalance · VAL→VAH : 70 % du volume » (40 caractères au plus), puis le profil 24 h, une ligne par pas de 250 $, prix décroissants ; partie fixe de 44 caractères (largeur d'écran d'un iPhone en portrait, comme liquidity.ladder_text) : « <bas de la ligne en k$, 2 décimales, virgule (59,25)> <barre><M$ sur 4> <▲/▼><imbalance>% sur 4 », barre de 29 cellules pour la ligne POC (44 − prix 5 − 10), en huitièmes, colonnes alignées ; puis, après une espace et au-delà des 44 caractères (défilement horizontal), les repères séparés par une espace : ◀ POC, VAH (ligne du bord haut), VAL (ligne du bord bas), creux (la flèche ◀ n'est jamais retirée) ; ligne « ━━ prix <prix entier> $ · <HH:MM du snapshot, Paris> ━━… » complétée par des ━ jusqu'à 44 caractères, juste au-dessus de la ligne qui contient le prix s'il est dans sa moitié haute, juste en dessous sinon ; révisé le 28/11/2026 (k$, ligne du prix à la place de ◆, puis largeur d'écran 44, barre de 29)",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 48273.25,
- "price_hl": 48260.0,
- "hl_vs_binance_pct": -0.027,
+ "price": 48261.22,
+ "price_hl": 48230.1,
+ "hl_vs_binance_pct": -0.064,
  "change_pct": {
-  "24h": 0.59,
+  "24h": 0.81,
   "7d": -19.41,
-  "30d": -34.9
+  "30d": -35.03
  },
  "high_24h": 48633.0,
  "low_24h": 46191.05,
@@ -52,24 +52,24 @@
   },
   "current_hour": {
    "start": "2026-12-09T10:00:00+01:00",
-   "elapsed_min": 27,
-   "volume_usdt": 22389545,
+   "elapsed_min": 37,
+   "volume_usdt": 31254020,
    "avg20_same_hour_usdt": 106458284,
-   "rvol": 0.21,
-   "rvol_prorata": 0.474,
+   "rvol": 0.294,
+   "rvol_prorata": 0.479,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": -615.8,
    "yesterday_date": "2026-12-08",
-   "today": -121.9,
+   "today": -105.6,
    "today_since": "2026-12-09T00:00:00+01:00",
    "today_hours": 11
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 1183545271,
-  "perp_usdt": 14397841123,
+  "spot_usdt": 1184331582,
+  "perp_usdt": 14407170632,
   "perp_spot_ratio": 12.165
  },
  "volume_read": {
@@ -736,15 +736,15 @@
     "min": 0.1889,
     "max": 0.3844,
     "n": 14,
-    "current": 0.1791,
-    "current_vs_median": 0.707
+    "current": 0.1794,
+    "current_vs_median": 0.708
    },
    "spot_usdt": {
     "median": 1407691662,
     "min": 553916838,
     "max": 6755075727,
     "n": 14,
-    "current": 1183545271,
+    "current": 1184331582,
     "current_vs_median": 0.841
    }
   },
@@ -1430,23 +1430,23 @@
     ]
    }
   },
-  "current_hour_reliable": false,
+  "current_hour_reliable": true,
   "timeline_text": "Volume 24 h (spot) vs normale de l'heure\n▕ normale · RVOL · ▲▼ imbalance · prix\n── Europe 08/12 ──\n10h ███▍   ▕                 0,42 ▲ 9% −0,6%\n11h ██▏    ▕                 0,27 ▼17% +0,1%\n12h ██▉    ▕                 0,36 ▲19% +0,6%\n13h ██▊    ▕                 0,34 ▲ 2% −0,5%\n14h ████▌  ▕                 0,56 ▼17%  0,0%\n── US 08/12 ──\n15h █████▍ ▕                 0,67 ▼15% −2,0%\n16h █████▊ ▕                 0,71 ▼11% −0,7%\n17h ███████▋                 0,95 ▼11% −0,2%\n18h ██████▊▕                 0,84 ▲ 6% +1,4%\n19h ███████▕                 0,88 ▲ 7% +1,5%\n20h █████▎ ▕                 0,66 ▼ 1% +0,1%\n21h ██▉    ▕                 0,36 ▲ 3% −0,4%\n── Nuit 08/12 ──\n22h █▊     ▕                 0,21 ▲ 7% −0,1%\n23h ██▎    ▕                 0,28 ▲12% +0,2%\n00h ██▍    ▕                 0,30 ▼ 8% −0,5%\n── Asie 09/12 ──\n01h ███▊   ▕                 0,47 ▼ 5% +0,1%\n02h ██████▏▕                 0,76 ▼ 8% +0,8%\n03h ███▊   ▕                 0,46 ▼15% −1,4%\n04h █████▏ ▕                 0,65 ▼15% +0,9%\n05h ███▎   ▕                 0,41 ▲ 2% +0,2%\n06h ███    ▕                 0,38 ▼ 9%  0,0%\n07h ██▋    ▕                 0,32 ▲10% +0,1%\n08h ████████                 1,00 ▲14% +1,4%\n── Europe 09/12 ──\n09h ████   ▕                 0,50 ▲13% +0,6%",
-  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n48,50 █▎                             13 ▲13%\n48,25 ████                           45 ▲13%\n━━ prix 48 273 $ · 10:26 ━━━━━━━━━━━━━━━━━━━\n48,00 █████▊                         63 ▲10%\n47,75 ███████████▏                  124 ▲ 6% VAH\n47,50 █████████████████████████████ 321 ▼ 2% ◀ POC\n47,25 ██████████████████████        244 ▼ 6%\n47,00 ███████▋                       85 ▼ 7%\n46,75 ████████▋                      96 ▼ 7% VAL\n46,50 ███████▌                       83 ▼ 7%\n46,25 ████████▍                      92 ▼ 8%\n46,00 █▏                             13 ▼11%"
+  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n48,50 █▎                             13 ▲13%\n48,25 ████                           45 ▲13%\n━━ prix 48 261 $ · 10:36 ━━━━━━━━━━━━━━━━━━━\n48,00 █████▊                         63 ▲10%\n47,75 ███████████▏                  124 ▲ 6% VAH\n47,50 █████████████████████████████ 321 ▼ 2% ◀ POC\n47,25 ██████████████████████        244 ▼ 6%\n47,00 ███████▋                       85 ▼ 7%\n46,75 ████████▋                      96 ▼ 7% VAL\n46,50 ███████▌                       83 ▼ 7%\n46,25 ████████▍                      92 ▼ 8%\n46,00 █▏                             13 ▼11%"
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 111060.189,
-   "open_interest_usd": 5359821512,
-   "open_interest_change_24h_btc": -744.821,
-   "open_interest_change_24h_pct": -0.67,
-   "open_interest_24h_ago_at": "2026-12-08T10:25:00+01:00",
-   "open_interest_change_1h_btc": 826.208,
-   "open_interest_change_1h_pct": 0.75,
-   "open_interest_1h_ago_at": "2026-12-09T09:25:00+01:00",
+   "open_interest_btc": 111318.075,
+   "open_interest_usd": 5369791399,
+   "open_interest_change_24h_btc": -552.016,
+   "open_interest_change_24h_pct": -0.49,
+   "open_interest_24h_ago_at": "2026-12-08T10:35:00+01:00",
+   "open_interest_change_1h_btc": 879.173,
+   "open_interest_change_1h_pct": 0.796,
+   "open_interest_1h_ago_at": "2026-12-09T09:35:00+01:00",
    "funding": {
-    "current_pct": 0.004765,
-    "current_annualized_pct": 5.22,
+    "current_pct": 0.004691,
+    "current_annualized_pct": 5.14,
     "next_funding_at": "2026-12-09T17:00:00+01:00",
     "interval_h": 8,
     "previous": [
@@ -1486,18 +1486,18 @@
    }
   },
   "hyperliquid": {
-   "oracle": 48277.0,
-   "open_interest_btc": 46185.848,
-   "open_interest_usd": 2228929015,
-   "funding_hourly_pct": 0.00125,
-   "funding_annualized_pct": 10.95,
-   "volume_24h_usd": 2579013128,
-   "premium_vs_binance_pct": -0.027
+   "oracle": 48253.6,
+   "open_interest_btc": 45985.762,
+   "open_interest_usd": 2217897895,
+   "funding_hourly_pct": 0.001223,
+   "funding_annualized_pct": 10.71,
+   "volume_24h_usd": 2585308529,
+   "premium_vs_binance_pct": -0.064
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-12-09T10:26:36+01:00",
+  "fetched_at": "2026-12-09T10:36:47+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -1516,16 +1516,16 @@
    "BTCUSD_PERP.4"
   ],
   "1h": {
-   "long_usd": 257636,
-   "short_usd": 1963236,
-   "since": "2026-12-09T09:27:00+01:00"
+   "long_usd": 372258,
+   "short_usd": 1225716,
+   "since": "2026-12-09T09:37:00+01:00"
   },
   "24h": {
-   "long_usd": 34335477,
-   "short_usd": 44315678,
-   "since": "2026-12-08T10:27:00+01:00"
+   "long_usd": 34526434,
+   "short_usd": 44290348,
+   "since": "2026-12-08T10:37:00+01:00"
   },
-  "last_liquidation_at": "2026-12-09T10:25:00+01:00"
+  "last_liquidation_at": "2026-12-09T10:36:00+01:00"
  },
  "liquidity": {
   "computed_at": "2026-12-09T10:18:08+01:00",
@@ -3309,8 +3309,8 @@
   ]
  },
  "market_context": {
-  "fetched_at": "2026-12-09T09:58:42+01:00",
-  "price_eur": 44626.88,
+  "fetched_at": "2026-12-09T10:28:52+01:00",
+  "price_eur": 44397.04,
   "price_eur_source": "binance BTCEUR",
   "eurusd_ecb": {
    "rate": 1.0846,
@@ -3320,25 +3320,25 @@
   "ath": {
    "usd": 126080.0,
    "date": "2025-10-06T12:57:42+02:00",
-   "price_ref_usd": 48483.0,
-   "dist_pct": -61.55,
+   "price_ref_usd": 48276.0,
+   "dist_pct": -61.71,
    "source": "coingecko"
   },
   "global": {
-   "btc_dominance_pct": 55.67,
-   "total_market_cap_usd": 1749981948465,
-   "total_market_cap_change_24h_pct": -1.89,
-   "updated_at": "2026-12-09T09:51:15+01:00",
+   "btc_dominance_pct": 55.68,
+   "total_market_cap_usd": 1742747405400,
+   "total_market_cap_change_24h_pct": -2.28,
+   "updated_at": "2026-12-09T10:21:21+01:00",
    "source": "coingecko"
   },
   "open_interest": {
    "source": "coinalyze",
-   "total_usd": 12020878528,
+   "total_usd": 11956931562,
    "by_market_usd": {
-    "Binance": 6133267917,
-    "Bybit": 3684149311,
-    "Huobi": 71057941,
-    "OKX": 2132403359
+    "Binance": 6099040276,
+    "Bybit": 3671595882,
+    "Huobi": 71023104,
+    "OKX": 2115272300
    },
    "symbols": [
     "BTCUSDT_PERP.A",
@@ -3350,11 +3350,11 @@
     "BTCUSDT_PERP.4",
     "BTCUSD_PERP.4"
    ],
-   "updated_at": "2026-12-09T09:58:41+01:00"
+   "updated_at": "2026-12-09T10:28:51+01:00"
   }
  },
  "news_candidates": {
-  "fetched_at": "2026-12-09T09:58:42+01:00",
+  "fetched_at": "2026-12-09T10:28:52+01:00",
   "window_h": 36,
   "count": 80,
   "per_source": {
@@ -3374,10 +3374,48 @@
   },
   "items": [
    {
+    "published_at": "2026-12-09T10:16:31+01:00",
+    "source": "theblock",
+    "title": "Spot bitcoin ETFs scoop up $418 million in biggest daily inflow in over a month",
+    "link": "https://www.theblock.co/news/markets/2026-12-09-spot-bitcoin-etfs-418-million-inflow-452566",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-09T10:01:57+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on a Riyadh landmark",
+    "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQWEV1aXA3TU5DQUFzbmVsbXQtejd2ejZESEwzalVwN24ycWR2Qmx5YldPQ0hPYzJHbm01MkdsWFhKcHBPVllqUEhVT1VNcFpnQW9ZNmFoX3RwT0J1VllhVl9MdWMyTTU4cjhWbHpJZnBKQ1AxV0t5NFNhQlNUanV1M2hHOVEwTnFBYnp5eXpEc0ZCdmYwY3RhOWJYU1NCZkZSU2ZkWEhCSzZsV3ZzckJKdjN5cFB6SFgzNVVLbmZDbkxZb3NfSW5SU0h2VnB6UQ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-09T10:01:05+01:00",
+    "source": "theblock",
+    "title": "Stanford’s David Tse says new encryption scheme could let Bitcoin enforce complex rules without soft forks",
+    "link": "https://www.theblock.co/news/ecosystems/2026-12-09-david-tse-bitcoin-encryption-scheme-praxis-452558",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-09T09:53:14+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Music streaming giant Spotify cuts 5% of jobs as industry shifts",
+    "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOYUhTU0FCNlIyd082c0Fsam5feU9BTEhPb0dSRW1VRHl0WXJibkZUWDNuMzFHRlpBTU9mbThYbndfcFg0NXpsdXVoczBLNkRhNC1OSVd5ZFdyb1pBOGd4eDVvM0tpaGRuTUhsdDY1V0thOUU2bENjelhrTTJjeWpHRndrNDgwZmpXM0E?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
     "published_at": "2026-12-09T09:49:21+01:00",
     "source": "cnbc",
     "title": "Auto giant Stellantis shares hit lowest level since 2021 merger as investors question its comeback",
     "link": "https://www.cnbc.com/2026/12/09/stellantis-shares-turnaround-plan.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-09T09:48:09+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Wall Street sees the Fed walking a tightrope on rates after hikes",
+    "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNQ1pJVUVtNUNpMUhlN1ljVF9adF9nVlNVNXMtYjdBWTdOSm9FY2Y4SGFFQVJtQ0oyVExZVEM4VlBhSndsWkcwM2R0QU5lQmItQ2k4LW1Jd0dBSnI3RDVsSDB2Wjd5VXduNjc1SVp6VTBFUmxlZkd6UDNSLUYzSTVNSHJjSVdqUWNoby1XbDdYUzZwd0RyR3lna3JYQTY4cFFPbWFz?oc=5",
+    "link_resolved": false,
     "also_in": []
    },
    {
@@ -3395,10 +3433,10 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-09T09:47:13+01:00",
+    "published_at": "2026-12-09T09:36:03+01:00",
     "source": "reuters_via_google_news",
-    "title": "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on a Riyadh landmark",
-    "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQWEV1aXA3TU5DQUFzbmVsbXQtejd2ejZESEwzalVwN24ycWR2Qmx5YldPQ0hPYzJHbm01MkdsWFhKcHBPVllqUEhVT1VNcFpnQW9ZNmFoX3RwT0J1VllhVl9MdWMyTTU4cjhWbHpJZnBKQ1AxV0t5NFNhQlNUanV1M2hHOVEwTnFBYnp5eXpEc0ZCdmYwY3RhOWJYU1NCZkZSU2ZkWEhCSzZsV3ZzckJKdjN5cFB6SFgzNVVLbmZDbkxZb3NfSW5SU0h2VnB6UQ?oc=5",
+    "title": "EXCLUSIVE: China secretly tries US seismologist ahead of Trump-Xi meeting, US officials and wife say",
+    "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxONkVaTkRhWXJweE9pRVpyVi14M1hqYWRCT2x4R2V0b2RrQ1J3ZTdYT2tQRXpWR3VidFNfbndmclNsWm93VjlaOFJOZDEtUHpRSFdIUjQwUVlKWGlWWW9DSWZfY1FfYzk3T1FQcXBqWnhtenBzOGNtcnhLNzg5WmVxRlpOZUtYNEpORDRnNGpRZk03Q0MzeER3RnJ1YjhTM3hnZi1pNl9IWUt2c0FKVGd3MFcyX3FLbWZuUmxvY2hDSQ?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3407,6 +3445,14 @@
     "source": "reuters_via_google_news",
     "title": "EXCLUSIVE: Five US state leaders want to delay Anthropic's index entry, citing SpaceX volatility",
     "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQSWZxR3RkdlpkS1hITkMwRjN3WGtELS1VdllkbTlGRFZzaDBqOWp1dlBjMEJ2MHplYktZTktoOWNzWEhCeTlGbmhPTU5UWGJDSHdkalRUTFM4WWJFNk83NVp5WHdNb0V2a3oybHZCLW5nazhRTjVfT2lOUVlCbUt2dm1qaU1QQXNJVWdWTk5jb1hzS0RfZDAwSnFBQ0E1bmtVSjQxb0c3dFpDR1dPclNaMGJsSTYwNFJFcEczNzlFWVVUNThIamVzamJraE9qUQ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-09T09:28:22+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Green groups move to take Equinor to court in Norway over climate impact",
+    "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPRmxKY2h5dlVQYW42ZFZkQlJ2R0cyR3ZpY0hZRldDalNEdUxJeTh5VDhQZzBfN0QtUmY1UmJNbGVET0U2SElXMkwtd0cySUViRnZlX1NpS3JVMm84SmlXS1piTThRN2g2bkNkOWRvVHE3aHRKanZJcHVOc0xLV3o1RF9xSF9ZQWxJX3lIMlpWOWlsYlFCNE5obHBKVHVYdGpyM213RXlGOG1MNHVzcExEMlZoODA0dw?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3426,10 +3472,26 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-09T09:14:44+01:00",
+    "published_at": "2026-12-09T09:19:47+01:00",
+    "source": "reuters_via_google_news",
+    "title": "UK summons Iranian ambassador after man charged with spying on foreign office staff",
+    "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOWHBtenV3UlNMczBPMGdTNkN5bHVEd2JtNzdVUS12dV9mc2JzNFo2Z0trSHEwLTJTcW4wZGFTc2FrWFlVVU5vTC1rNU5aTGFXaGRENGMtT0JYaG5PTW0yLUNXRThIckFsZFduMFpCNVJNUkJ6RFktc3k1RGE3Q2VSTTIzMWEwcFBoYm1rQS1pb1dENjJxcFYxcE5DbXdDdTE1V1BueS1n?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-09T09:14:49+01:00",
     "source": "reuters_via_google_news",
     "title": "Afghanistan, Pakistan say they launched strikes on each other after Barrick mine attack",
     "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPMUEtLTJBZ213eHZEa1FIRmdKeXRpZlF0TG9SSmxZN0xkb1hRWmVnTG1ibnJXdE1UOGVfNWtfNWpwV1d3T3B6d29XTGpWa3hVeDhnWTBaRUxTUmFVNXZhbDlrMXNkclh6a0VkUzB3VUtDVG9zQnQ5UUNmVzFTRFdxSWZaUzF2Tk9lc2x3NFpvZkFla1oyN0doWTFkN3JoNVgzeURYR21SQ25yYy02MUI3czB3aURYdnEzTTVTRUZ6dnN4eFVCTWlVTmszT3c4LVk?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-09T09:12:47+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Boeing prepares to issue layoff notices amid 737 production problems",
+    "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOOW5rdERNY3pscDdydkhyYWg1V0haLTBEaFJydTNqdjhPZ3FqVng2MjZfbjQzYnA1UjAwcTBzbDFYVi04UjJGRXBES293dGg0MUtYSS04aVg2UW1CMDFob0tnWW5FdFVmNXgyejNHM0N3MmdxbUxzdnVSUlQtLWVhVEhZcW02RlRMcTk4YUs1VHYyWXZFcnlsWC1wNzhBWV90UUJqa1pVM0JBeEw0TnRTLTcwaDlUZzVuZFNJM3AtOXNOdw?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3488,14 +3550,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-09T08:21:37+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Spotify cuts 5% of its jobs",
-    "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOYUhTU0FCNlIyd082c0Fsam5feU9BTEhPb0dSRW1VRHl0WXJibkZUWDNuMzFHRlpBTU9mbThYbndfcFg0NXpsdXVoczBLNkRhNC1OSVd5ZFdyb1pBOGd4eDVvM0tpaGRuTUhsdDY1V0thOUU2bENjelhrTTJjeWpHRndrNDgwZmpXM0E?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-09T08:16:25+01:00",
     "source": "reuters_via_google_news",
     "title": "Oil prices little changed amid US crude stocks rise, shipping risks",
@@ -3516,6 +3570,14 @@
     "source": "coindesk",
     "title": "A 2009 miner moved 19,300 bitcoin, and not a single coin went to an exchange",
     "link": "https://www.coindesk.com/markets/2026/12/09/a-2009-miner-moved-19-300-bitcoin-and-not-a-single-coin-went-to-an-exchange",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-09T07:57:12+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Russian strikes injure seven people in Ukraine's Zaporizhzhia, official says",
+    "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQS2w3aFVBVXRENVlzMUZqU3doY3JHME9WWXZXQUdXcDRjVWZQV0syR1hkMU1nb2NNVkoxOUg0aHgzWDZxSkNqYkRnTzFxX0xIeUpoenpFSWx3TnV1MFdZak5IajcxR0JmSlNSb1hqN1ItZ2VwNE5oZk53SU1QMVFmQklwQVJJbVpVdEp6NnF5eDFHa3BsczEwM2VCWWI2YnRzYkNDZFdpLUdwMTZZdG5YU3g3VQ?oc=5",
+    "link_resolved": false,
     "also_in": []
    },
    {
@@ -3542,58 +3604,10 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-09T07:38:04+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Nigeria's Dangote group plans $68 billion expansion across Africa",
-    "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNeHVmcXZyY2pNRUF4bDdLbGkyRnE2SHhkM2ktSndzZ0haamZsUEZoQ0diVTFxTkp1YnUtdk1jWWc1M3JvVG9zcHBnR0ZXTllLYVFLanhKYVFhcTZGYUtfYWdxdW44TURmbDJKRVdfeXdCYi1DSDNPNWIzQVJZeHdUZ2pVYWp3ZkZISVN3ZlJPTmlEOFhBcmIyejBsTzc4UWFTRmx4Nk5tb0x6eVR1SzJsb21vbUh4Zw?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-09T07:31:08+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Yen's quiet unraveling set to test Tokyo's nerve",
-    "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNdUw3cUdyZk9UOF9DakwtVjhNdDdKMnozdVZHc0VSNFllblRydk1pc3VQSERxdGpoNWRtbXkzd1VUekRseVJVTjZfS2Z4U1ZYTkdhSU01RTFxZnQyOFFvZXI1TjJBbDcxeHR6ZWwzZ0RoZHk0S05yb093QlBwUGR1YWtyLXNycFpHLWUzUXRxSU9Ddw?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-09T07:24:15+01:00",
     "source": "cnbc",
     "title": "Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions",
     "link": "https://www.cnbc.com/2026/12/09/iran-trump-war-oil-hormuz.html",
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-09T07:21:04+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Wall Street sees the Fed walking a tightrope on rates after hikes",
-    "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNQ1pJVUVtNUNpMUhlN1ljVF9adF9nVlNVNXMtYjdBWTdOSm9FY2Y4SGFFQVJtQ0oyVExZVEM4VlBhSndsWkcwM2R0QU5lQmItQ2k4LW1Jd0dBSnI3RDVsSDB2Wjd5VXduNjc1SVp6VTBFUmxlZkd6UDNSLUYzSTVNSHJjSVdqUWNoby1XbDdYUzZwd0RyR3lna3JYQTY4cFFPbWFz?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-09T07:16:53+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Claude helped find dwarf planet candidate, Anthropic says",
-    "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOUnJiT2p5dlM3cGxvQ3R3S0ZSZTN6dzk4WmJxQkYtT0pQZ0o1NXdCbjhEWml1Ym5FWWMzMUQ1Q0kyZ25NbmVaQTRyYVVud0xoTTlKdlBPZFNOZXBMY1E0Z2JXM0d4ZlAyOE12YmMxYVhEck1rMjJDUFdfbGZZZ3d6R3c3X29SMVhNYm5GSHl5WUJoVmRQN2phY3U3MnA5Y2IxMHc?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-09T07:03:05+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Authorities race to contain spread of Nipah virus in southern India",
-    "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNdW1zLWtFbkx1dkRWX2R1cG56cjZNbUg3QXNaODdWVlF1WWlqcmpadjNhZmFoa0JIdHZpdjJnSzlYZ3JiZUpVRXpPLWNFVnQ2Ym1kY3VrNENnY1VDMnNKVHpzZ0xyYlRUTlZVdFhvSDdrcVdEVHFzcEJFMDMza0pmbndnZUp4amo4Wl9DTGpCdXZxWjJ4M2JZV1VjZUNheTZiemFpTUt1Z3dyS0VhZWRua0xia1FTV3FWRVltNnAtcEZIQQ?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-09T07:02:41+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Syrians brave winter cold to celebrate two years since Assad's fall",
-    "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQOXVOdkVTVFBJU3NTUGJ6bkFIZmR2Q2t2ZjVzSHRhaFg4NGIyWEw2elpRamJRdUtYREZVdGR4NXJ3OTBBXzJEajhPTFNBc0RWaWc4NmVxV205bzdZRUtNNGtJdF9wR0JhYlJVaXVlc0QwR1NYckRpSTZNclBRQ05EcUlMVjNBX3dZSEVoZVNPYXV3QVJjcDF6VldINXk0SjhLaU9GZkhoQnl5R0NVcUxKQjk2RWlQSW1a?oc=5",
-    "link_resolved": false,
     "also_in": []
    },
    {
@@ -3938,20 +3952,6 @@
     "title": "Tether plans to bring stablecoins and tokenized gold deeper into DeFi with Ethena investment",
     "link": "https://www.coindesk.com/business/2026/12/08/tether-plans-to-bring-stablecoins-and-tokenized-gold-deeper-into-defi-with-ethena-investment",
     "also_in": []
-   },
-   {
-    "published_at": "2026-12-08T14:31:02+01:00",
-    "source": "theblock",
-    "title": "Bluprynt opens Explorer registry to show what sits behind tokenized products",
-    "link": "https://www.theblock.co/news/regulation/2026-12-08-bluprynt-opens-explorer-registry-to-show-what-sits-behind-tokenized-products-451169",
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-08T14:15:42+01:00",
-    "source": "coindesk",
-    "title": "EU policy makers propose ban on crypto exchange KuCoin in latest Russia sanctions",
-    "link": "https://www.coindesk.com/policy/2026/12/08/eu-policy-makers-propose-ban-on-crypto-exchange-kucoin-in-latest-russia-sanctions",
-    "also_in": []
    }
   ]
  },
@@ -4014,32 +4014,32 @@
   {
    "value": 49679.8,
    "kind": "lvn_90d",
-   "dist_pct": 2.91
+   "dist_pct": 2.94
   },
   {
    "value": 49380.42,
    "kind": "pivot_week_P",
-   "dist_pct": 2.29
+   "dist_pct": 2.32
   },
   {
    "value": 48424.48,
    "kind": "pivot_day_R1",
-   "dist_pct": 0.31
+   "dist_pct": 0.34
   },
   {
    "value": 47307.77,
    "kind": "pivot_day_P",
-   "dist_pct": -2.0
+   "dist_pct": -1.98
   },
   {
    "value": 46447.53,
    "kind": "pivot_day_S1",
-   "dist_pct": -3.78
+   "dist_pct": -3.76
   },
   {
    "value": 40832.87,
    "kind": "low_7d/low_30d",
-   "dist_pct": -15.41
+   "dist_pct": -15.39
   }
  ],
  "levels_zones": {
@@ -4093,7 +4093,7 @@
     ],
     "n_families": 3,
     "side": "above",
-    "dist_pct": 0.31
+    "dist_pct": 0.34
    }
   ],
   "below": [
@@ -4121,7 +4121,7 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -2.0
+    "dist_pct": -1.98
    },
    {
     "lo": 45000,
@@ -4142,7 +4142,7 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -6.78
+    "dist_pct": -6.76
    }
   ],
   "at_price": null,
@@ -4150,12 +4150,12 @@
  },
  "rsi": {
   "d": {
-   "value": 28.7,
+   "value": 28.66,
    "min_30d": 11.2,
    "max_30d": 35.9
   },
   "h": {
-   "value": 60.03,
+   "value": 59.84,
    "min_24h": 36.27,
    "max_24h": 64.46
   }
@@ -4289,20 +4289,20 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-12-09T06:25:00+01:00",
-   "price_chg_pct": 1.44,
-   "oi_chg_pct": 1.52,
-   "cvd_btc": 364.2,
-   "funding_pct": 0.004493,
+   "since": "2026-12-09T06:35:00+01:00",
+   "price_chg_pct": 1.35,
+   "oi_chg_pct": 1.71,
+   "cvd_btc": 380.9,
+   "funding_pct": 0.004481,
    "quadrant": "nouveaux longs"
   },
   "24h": {
-   "since": "2026-12-08T10:25:00+01:00",
-   "price_chg_pct": 0.71,
-   "oi_chg_pct": -0.67,
-   "cvd_btc": -709.4,
-   "funding_pct": 0.000585,
-   "quadrant": "rachats de shorts"
+   "since": "2026-12-08T10:35:00+01:00",
+   "price_chg_pct": 0.84,
+   "oi_chg_pct": -0.49,
+   "cvd_btc": -701.5,
+   "funding_pct": 0.000642,
+   "quadrant": "indéterminé"
   }
  },
  "sentiment": {
@@ -4321,12 +4321,12 @@
  },
  "mining": {
   "difficulty": 145088938867954.3,
-  "hashrate_ehs": 985.4,
-  "next_adjustment_pct": -6.21,
-  "next_adjustment_at": "2026-12-12T04:46:17+01:00",
+  "hashrate_ehs": 983.1,
+  "next_adjustment_pct": -6.16,
+  "next_adjustment_at": "2026-12-12T04:32:37+01:00",
   "next_adjustment_height": 979776,
-  "remaining_blocks": 373,
-  "epoch_progress_pct": 81.5,
+  "remaining_blocks": 371,
+  "epoch_progress_pct": 81.6,
   "previous_adjustment_pct": 7.61
  },
  "us_markets": {
@@ -4842,6 +4842,14 @@
   ]
  },
  "errors": [
+  {
+   "source": "us_markets_es",
+   "message": "avertissement : dernière bougie à 2026-12-09T10:06:07+01:00, il y a 31 min, alors que le marché est censé coter ; valeur gardée"
+  },
+  {
+   "source": "us_markets_nq",
+   "message": "avertissement : dernière bougie à 2026-12-09T10:06:07+01:00, il y a 31 min, alors que le marché est censé coter ; valeur gardée"
+  },
   {
    "source": "macro_calendar_bls",
    "message": "www.bls.gov : HTTP 403"
