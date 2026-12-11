@@ -1,0 +1,4413 @@
+{
+ "snapshot_at": "2026-12-11T23:58:57+01:00",
+ "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
+ "conventions": {
+  "horodatages": "ISO 8601, fuseau Europe/Paris",
+  "jours": "jours de Paris (minuit à minuit, heure de Paris) pour toute agrégation journalière",
+  "pct": "les champs *_pct sont en pourcents : 1.5 = 1,5 %",
+  "prix": "price = dernier prix Binance BTCUSDT spot (USDT) ; price_hl = mark du perp BTC Hyperliquid (USDC)",
+  "us_markets": "Yahoo Finance (bougies 5 min), sinon CNBC, interrogés au plus une fois par 30 min : source = yahoo ou cnbc (cette passe) ou cache (valeurs de fetched_at, cached_from = source d'origine) ; last = dernier cours, last_at = son horodatage (CNBC hors séance : date sans heure, last_at = clôture de la séance ce jour-là et market_state CLOSED) ; prev_close = clôture de la séance précédente ; us10y en % (4.52 = 4,52 %), chg_bp en points de base",
+  "level_reads": "classements déterministes (seuils figés le 20/11/2026) sur les bougies 1h closes ; niveaux tels qu'ils existaient avant la bougie de contact ; side = sens du franchissement",
+  "positioning": "fenêtres glissantes de 4 h et 24 h (début arrondi aux 5 min) ; funding_pct = taux moyen par période de funding Binance (8 h), pondéré par le temps",
+  "hourly_24h": "24 dernières bougies 1h closes Binance BTCUSDT spot, de la plus ancienne à la plus récente (l'heure en cours est dans volume.current_hour) ; delta_btc = 2 × achat agressif − volume (champs 9 et 5)",
+  "rsi": "RSI 14 de Wilder. d : clôtures des jours de Paris terminés, puis prix courant ; min/max sur les 30 derniers points. h : clôtures des bougies 1h closes, puis prix courant ; min/max sur les 24 derniers points",
+  "volume_split_24h": "volumes 24 h glissantes des tickers Binance BTCUSDT (spot api/v3, perp fapi/v1), en USDT",
+  "liquidations": "Coinalyze, pas de 1 min, en USD : somme des 8 perps BTC USDT et coin-margined de Binance, Bybit, OKX et Huobi ; 1h / 24h = minutes commencées depuis since ; long_usd = positions longues liquidées",
+  "levels_zones": "descriptif, niveaux du collecteur fusionnés en zones : candidats à moins de 12 % du prix (moyennes, pivots jour et semaine, POC et LVN 90 j avec ses bornes, plus hauts et plus bas 7 j et 30 j, multiples de 5 000), triés par valeur ; un niveau rejoint la zone en cours si son écart au plus haut de la zone est au plus r = max(0,5 % du prix, 0,25 × ATR14 1 j), sinon il ouvre une zone ; au plus 4 zones de chaque côté, de la plus proche à la plus lointaine ; zone = lo, hi, mid (prix entiers), width_pct (largeur en % du prix), kinds, members, families (moyennes, pivots, volume, extremes, ronds), n_families, side (above, below, at si lo ≤ prix ≤ hi), dist_pct (bord le plus proche, signé ; 0 pour at) ; radius = r en USDT, atr14_1d = moyenne simple des vrais ranges des 14 derniers jours de Paris terminés",
+  "chart_7d": "168 dernières bougies 1h clôturées Binance BTCUSDT spot : start_ms = ouverture de la première (ms Unix), step_ms = 3 600 000, close = clôtures entières de la plus ancienne à la plus récente ; days = plus haut et plus bas de chaque jour de Paris touché, calculés sur les bougies de la fenêtre ; null s'il manque une bougie",
+  "liquidity": "calculé à part toutes les 30 min par tracker/liquidity.py (data/market/liquidity.json) : trois couches jamais additionnées : hl_positions = positions BTC réelles des comptes du leaderboard Hyperliquid (200 plus gros par valeur et 200 plus gros volumes du mois, sans doublon) (liquidationPx, positionValue), coverage_pct = notionnel échantillonné (longs + shorts) / (2 × OI Hyperliquid BTC × mark), leverage_hist = notionnel échantillonné par levier réel (champ leverage de clearinghouseState), pour information ; estimated = modèle v2 sur l'OI Binance 5 min (params : 10 leviers de 5x à 100x, poids lissés, chaque liquidation étalée sur ±0,3 % par un noyau triangulaire) ; estimated_v1 = ancien modèle (4 leviers, sans étalement), bands seulement, calculé jusqu'au 12/12/2026 pour comparaison ; book = ordres posés, carnet Binance futures (1 000 niveaux, bande null si le carnet reçu ne l'atteint pas) et l2Book Hyperliquid (tranches de 100 $). bands : 0-1, 1-3, 3-5, 5-10 % du prix, longs liquidés en dessous / shorts au-dessus, en USD ; buckets : histogramme complet des tranches de 250 $ qui recoupent ±10 % du prix élargi d'un pas d'échelle de chaque côté (pas = max(250 $, 0,75 % du prix arrondi à 250 $), soit environ ±10,75 %, depuis le 28/11/2026 ; ±10 % avant) (low, high, longs_usd, shorts_usd, tranches vides comprises ; hl_positions ajoute longs_n, shorts_n, n_positions = longs_n + shorts_n et max_position_usd, plus grosse position de la tranche) ; clusters (compatibilité) : tranches de 250 $, les 5 plus gros à moins de 10 % du prix, triés par distance, dist_pct = bord le plus proche, signé ; book.binance (futures) : l'API ne rend que 1 000 niveaux, soit environ ±0,2 % du prix, donc ses bandes 0,5 / 1 / 2 % sont null (depth_pct dit jusqu'où va le carnet reçu) et ses murs sont ceux de ces ±0,2 % ; book.binance_spot : carnet spot BTCUSDT (5 000 niveaux, environ ±2 %), seule source Binance publique qui atteint 2 % ; calcul toutes les 30 min (computed_at) ; null si le calcul a plus de 70 min",
+  "liquidity_pockets": "liquidity.pockets et liquidity.ladder_text, échelle déterministe ajoutée par market.py à la reprise de liquidity.json, avec les niveaux de la passe : grille : pas = max(250 $, 0,75 % de price_ref arrondi à 250 $) ; lignes alignées sur les multiples du pas, de −10 % à +10 % (la ligne qui contient −10 % ou +10 % est gardée entière : c'est le bout de l'échelle ; si buckets s'arrête avant, elle est coupée au bout des données et marquée « (bord des données) »), la ligne qui contient le prix est coupée au prix (shorts au-dessus, longs en dessous) ; chaque tranche de 250 $ de buckets tombe dans une seule ligne ; une ligne est au-delà (beyond) si son bord le plus proche est à plus de 5 % du prix. pockets, par couche et par côté, jamais à cheval sur ±5 % (dans ±5 % d'un côté, au-delà de l'autre, beyond: true) : estimated = lignes contiguës d'au moins 25 % de la plus grosse ligne de la même zone (dans ±5 %, ou au-delà), une seule ligne sous le seuil entre deux lignes qui comptent ne coupe pas la poche (son montant est compté) ; hl_positions (couche clairsemée) = lignes contiguës d'au moins 1 000 000 $ chacune, sans tolérance ; {layer, side, low, high, usd, peak_low, peak_high, peak_usd (plus grosse ligne), dist_near_pct, dist_far_pct (bords signés, le bord est le prix si la poche touche la ligne du prix), levels, beyond} ; levels = niveaux v tels que low ≤ v < high, candidats = ceux de levels_zones (moyennes, pivots jour et semaine, POC et LVN 90 j avec ses bornes, plus hauts et plus bas 7 j et 30 j) plus hauts et plus bas 24 h et multiples de 1 000 $ ; liste du plus haut au plus bas. ladder_text : texte brut, format compact pour téléphone en portrait (28/11/2026) ; en-tête « Liquidité BTC · pas 0,5k$ · prix en k$ · M$ · HL x,x % » (pas en k$, couverture HL à une décimale, « (indice) » si elle est sous 30 %, « · estimé indisponible » si la couche manque) ; « ▲ shorts à liquider » ; lignes au-delà de +5 % ; séparateur « ┄┄ +5 % ┄┄ au-dessus : contexte (░) ┄┄┄… » ; lignes de +5 % au prix ; ligne du prix en dollars exacts « ━━ prix 59 102 $ · HH:MM ━━━… » (price_ref, heure de computed_at) ; lignes du prix à −5 % ; séparateur « ┄┄ −5 % ┄┄ en dessous : contexte (░) ┄┄┄… » ; lignes au-delà de −5 % ; « ▼ longs à liquider » ; séparateurs et ligne du prix complétés par le même caractère (┄ ou ━) jusqu'à LADDER_SCREEN_CHARS = 44 (largeur visible d'un iPhone en portrait, 28/11/2026) ; un séparateur n'apparaît que s'il y a des lignes au-delà de son côté ; une ligne par pas, prix strictement décroissants, jamais deux lignes sur la même plage. Ligne : plage (10) + espace + barre + espace + montant (5, à droite, « 100,2 » compris) = exactement 44 caractères (largeur d'écran), puis espace, distance (6), extras (hors écran, scroll horizontal) : plage en k$ sans unité « 62,0–62,5 » (1 décimale si le pas est un multiple de 100 $, sinon 2, « 47,25–47,50 », colonne de 10 caractères suivie d'une espace, élargie à la plus longue plage s'il le faut : pas de 250 ou 750 $, prix ≥ 100 000 $), bornes coupées au prix (borne égale à price_ref, des deux côtés) toujours à 2 décimales (« 59,47–59,5 » au-dessus, « 59,0–59,47 » en dessous), borne coupée au bout des données exacte (« 65,0–65,25 ») ; barre de la couche estimée seulement, sur une seule échelle (largeur = 44 − 17 = 27 caractères pour la plus grosse ligne de ±5 %, deux côtés ensemble ; 17 = plage 10 + espace + espace + montant 5, la barre perd un caractère par caractère de plage au-delà de 10, minimum 12) : lignes de ±5 % en █ avec huitièmes (▏▎▍▌▋▊▉), lignes au-delà en ░ arrondi au caractère, plafonné à la largeur (largeur − 1 ░ puis « + » en dernier caractère) ; montant estimé en M$ à une décimale sans unité, à droite sur 5 ; distance du bord le plus proche « +4,9% » / « −0,2% », à droite sur 6, « prix » pour les deux lignes coupées au prix. Extras séparés par « · » : « ◀ pic » (plus grosse ligne estimée de ±5 % de chaque côté, jamais au-delà), « ◆ HL 7,7 (2 pos.) » si hl_positions pèse au moins 1 M$ dans la ligne (M$, sans barre : jamais d'échelle commune entre deux couches), « mur HL 59,20k (43,4) » et « mur spot … » (plus gros mur Hyperliquid et spot Binance de la ligne, walls_bid / walls_ask, prix en k$ à 2 décimales, M$), niveaux en k$ à 2 décimales (« R1 jour 61,73k », « P sem. 60,65k », « bas 24 h 58,79k », libellés réunis par « / » sur une même valeur), multiples de 1 000 $ en « 62k », « (bord des données) » s'il y a lieu ; mêmes champs dans les lignes au-delà ; seuils figés le 28/11/2026, révisés le 28/11/2026 (poches coupées au bord, HL sans tolérance, ronds de 1 000 $ et extrêmes 24 h), puis le 28/11/2026 (échelle étendue à ±10 % au même pas à la place des lignes de synthèse, barres ░ au-delà de ±5 %, buckets élargis d'un pas), puis le 28/11/2026 (format compact : k$, barre de 12, partie fixe de 36 caractères), puis le 28/11/2026 (borne du prix à 2 décimales des deux côtés), puis le 28/11/2026 (largeur d'écran de 44 caractères, barre de 27), puis le 28/11/2026 (plage 10 + espace, espace avant le montant)",
+  "etf_flows": "repris de data/market/context.json (job tracker/context.py, toutes les 30 min) : flux nets quotidiens des ETF spot BTC US en M$ (positif = entrées), date = jour de bourse américain ; sources essayées dans l'ordre Farside, SoSoValue, CoinMarketCap, bitbo (tried = résultat de chaque essai) ; days = 10 derniers jours de bourse NYSE publiés, du plus ancien au plus récent (week-ends et fériés NYSE exclus ; jour en cours exclu avant 20:00 heure de New York) ; week = semaine (lundi → vendredi) du dernier jour publié, previous_week = la précédente ; cross_check = source lisible suivante sur les mêmes dates, diff_musd = cross_check − source, jamais mélangé ; rafraîchi toutes les 2 h ; null si l'échec est complet ou si fetched_at a plus de 190 min",
+  "macro_calendar": "repris de data/market/context.json (job tracker/context.py, toutes les 30 min) : événements US et zone euro du début du jour de Paris en cours à maintenant + 7 jours, heure de Paris ; ForexFactory (importance, consensus, previous) sur la semaine qu'il couvre (coverage.forexfactory), calendriers officiels au-delà (BLS, BEA, Eurostat, BCE, FOMC) sans consensus, importance par règles figées sur le titre ; zone EUR de ForexFactory = toute donnée en euros (Allemagne, France… compris) ; ISM et ADP seulement par ForexFactory (aucune source publique structurée) ; publications régionales, par État, par comté ou par zone métropolitaine exclues (excluded_regional) ; ForexFactory au plus une requête par 6 h, réponse en cache (coverage.forexfactory.from_cache, fetched_at) ; time_note quand l'heure est conventionnelle ; rafraîchi toutes les 6 h ; null si l'échec est complet ou si fetched_at a plus de 430 min",
+  "market_context": "repris de data/market/context.json (job tracker/context.py, toutes les 30 min) : price_eur = Binance BTCEUR (repli CoinGecko) ; eurusd_ecb = taux de référence BCE (date = jour du fixing, 14:15 heure de Francfort) ; ath = CoinGecko (USD), dist_pct = prix CoinGecko / ATH − 1 ; global = CoinGecko /global ; open_interest = Coinalyze, somme des 8 perps BTC des liquidations, en USD ; rafraîchi toutes les 30 min ; null si l'échec est complet ou si fetched_at a plus de 100 min",
+  "news_candidates": "repris de data/market/context.json (job tracker/context.py, toutes les 30 min) : titres des 36 dernières heures, flux RSS (Reuters via Google News : lien Google), heure de publication de Paris, du plus récent au plus ancien ; doublons = titres normalisés proches (ratio ≥ 0,85), on garde le premier publié, also_in = autres sources ; lien Google News remplacé par l'URL de l'article quand elle se décode sans requête (link_resolved), sinon gardé ; 20 par flux et 80 au total au plus ; titre et lien seulement ; rafraîchi toutes les 30 min ; null si l'échec est complet ou si fetched_at a plus de 100 min",
+  "volume_read": "lecture du volume, calculée par tracker/volume_read.py à chaque passe depuis les bougies 1h Binance BTCUSDT spot (cache klines_1h.json, mêmes bougies que hourly_24h) et perp (fapi/v1/klines, 600 bougies) ; heures et jours de Paris ; delta_btc = 2 × achat agressif − volume (BTC) ; imbalance_pct = delta_btc / volume BTC × 100 ; null si les bougies spot manquent (calc_volume_read dans errors) ; aucun champ existant n'est modifié",
+  "volume_read.hourly": "24 bougies 1h closes de hourly_24h, de la plus ancienne à la plus récente : open_time_paris, hour (heure de Paris de l'ouverture), session (asia, europe, us, night), session_date (jour de la séance), volume_usdt, delta_btc, imbalance_pct, change_pct (clôture / ouverture − 1, en %), rvol = volume_usdt / moyenne des 20 bougies précédentes de la même heure de Paris (hours_in_avg), rvol_we = volume_usdt / moyenne des 8 dernières bougies de la même heure un samedi ou un dimanche de Paris (hours_in_avg_we), quel que soit le jour de la bougie",
+  "volume_read.perp_hourly": "les mêmes 24 heures sur le perp Binance BTCUSDT (fapi/v1/klines, achat agressif = champ 9) : open_time_paris, volume_usdt, delta_btc, imbalance_pct, perp_spot_ratio = volume_usdt perp / volume_usdt spot de l'heure ; null si le perp a échoué (binance_futures_klines_1h dans errors), valeurs null pour une heure absente",
+  "volume_read.sessions": "séances de la veille puis d'aujourd'hui (jours de Paris), dans l'ordre Asie 01–09 h, Europe 09–15 h, US 15–22 h, Nuit 22–01 h (rattachée au jour où elle commence) : date, session, label, hours (durée), hours_closed (heures closes), volume_usdt, delta_btc, imbalance_pct, change_pct (clôture de la dernière heure close / ouverture de la première − 1), rvol = volume des k heures closes / moyenne des 20 mêmes séances précédentes réduites à leurs k premières heures (prorata des heures closes, sur les mêmes heures de séance ; sessions_in_avg), et perp_volume_usdt, perp_rvol, perp_delta_btc, perp_imbalance_pct ; valeurs null si hours_closed = 0",
+  "volume_read.baseline": "sur les 14 derniers history/*.json (days, from, to ; moins de 14 tant que l'archive est courte) : perp_spot_ratio (volume_split_24h.perp_spot_ratio), hl_share (derivatives.hyperliquid.volume_24h_usd / volume_split_24h.perp_usdt, en fraction) et spot_usdt (volume_split_24h.spot_usdt) → {median, min, max, n, current (valeur de la passe), current_vs_median} ; instantané = dernière passe de chaque jour de Paris",
+  "volume_read.profile": "profils volume-prix des bougies 1h spot closes, 24h (24 bougies, pas de 250 $) et 7d (168 bougies, pas = liquidity.ladder_step du prix, 500 $ à 60 000, même grille que liquidity.ladder_text) : volume de chaque bougie réparti uniformément entre son bas et son haut (sans range : ligne de la clôture) ; step, candles, from, to, volume_usdt (total), lines (du plus bas au plus haut, lignes vides comprises : low, high, volume_usdt, delta_btc, imbalance_pct), poc (milieu de la ligne la plus chargée) et poc_line, vah / val (bords haut / bas de la zone de valeur : depuis le POC, on ajoute la ligne voisine la plus chargée, au-dessus à égalité, jusqu'à 70 % du volume ; value_area_pct = part réellement couverte), lvn (creux : au moins 2 lignes consécutives sous 25 % du volume de la ligne POC, avec une ligne plus chargée de chaque côté, donc jamais une queue du profil : low, high, lines, volume_usdt), price_line (ligne qui contient le prix spot)",
+  "volume_read.current_hour_reliable": "false tant que volume.current_hour.elapsed_min < 30 (ou si current_hour est null) : rvol de l'heure en cours trop jeune pour être lu",
+  "volume_read.timeline_text": "texte brut ; titre « Volume 24 h (spot) vs normale de l'heure » et légende « ▕ normale · RVOL · ▲▼ imbalance · prix », puis séparateur « ── <séance> JJ/MM ── » à chaque changement de séance (en-tête et séparateurs : 40 caractères au plus) et une ligne par heure de volume_read.hourly, exactement 44 caractères (largeur d'écran d'un iPhone en portrait, comme liquidity.ladder_text) : « HHh <barre 24> <RVOL 4> <▲/▼><imbalance>% (4) <variation>% (5) » ; barre = RVOL sur 24 cellules, 8 blocs pour 1,0, 24 au plus (RVOL 3,0), en huitièmes (▏▎▍▌▋▊▉█) ; repère de la normale (RVOL 1,0 = fin du 8e bloc) dans la 8e cellule : ▕ si RVOL < 0,875 (ou si la cellule est vide), bloc partiel de fin de barre gardé si 0,875 ≤ RVOL < 1,0, ▊ au lieu de █ si RVOL ≥ 1,0 (encoche à la normale, reste de la barre inchangé) ; 24e bloc ▶ si RVOL > 3,0 (barre plafonnée) ; pas de barre ni de repère si RVOL est n.d. ; ▲ acheteurs / ▼ vendeurs, rien si l'imbalance arrondie vaut 0 ; chiffres à la française ; révisé le 28/11/2026 (en-tête sur 2 lignes et repère de la normale, puis largeur d'écran 44, barre de 24)",
+  "volume_read.profile_text": "texte brut : en-tête « Profil 24 h (spot) · prix k$ · vol. M$ » et « ▲▼ imbalance · VAL→VAH : 70 % du volume » (40 caractères au plus), puis le profil 24 h, une ligne par pas de 250 $, prix décroissants ; partie fixe de 44 caractères (largeur d'écran d'un iPhone en portrait, comme liquidity.ladder_text) : « <bas de la ligne en k$, 2 décimales, virgule (59,25)> <barre><M$ sur 4> <▲/▼><imbalance>% sur 4 », barre de 29 cellules pour la ligne POC (44 − prix 5 − 10), en huitièmes, colonnes alignées ; puis, après une espace et au-delà des 44 caractères (défilement horizontal), les repères séparés par une espace : ◀ POC, VAH (ligne du bord haut), VAL (ligne du bord bas), creux (la flèche ◀ n'est jamais retirée) ; ligne « ━━ prix <prix entier> $ · <HH:MM du snapshot, Paris> ━━… » complétée par des ━ jusqu'à 44 caractères, juste au-dessus de la ligne qui contient le prix s'il est dans sa moitié haute, juste en dessous sinon ; révisé le 28/11/2026 (k$, ligne du prix à la place de ◆, puis largeur d'écran 44, barre de 29)",
+  "null": "valeur indisponible ; la cause est dans errors"
+ },
+ "price": 46808.0,
+ "price_hl": 46801.0,
+ "hl_vs_binance_pct": -0.015,
+ "change_pct": {
+  "24h": -0.37,
+  "7d": 2.17,
+  "30d": -36.67
+ },
+ "high_24h": 47441.16,
+ "low_24h": 45649.23,
+ "volume": {
+  "yesterday": {
+   "date": "2026-12-10",
+   "volume_usdt": 1537913619,
+   "avg20_usdt": 2246691284,
+   "rvol": 0.685,
+   "days_in_avg": 20
+  },
+  "current_hour": {
+   "start": "2026-12-11T23:00:00+01:00",
+   "elapsed_min": 59,
+   "volume_usdt": 46445188,
+   "avg20_same_hour_usdt": 69219749,
+   "rvol": 0.671,
+   "rvol_prorata": 0.683,
+   "hours_in_avg": 20
+  },
+  "cvd_btc": {
+   "yesterday": -2333.7,
+   "yesterday_date": "2026-12-10",
+   "today": -933.7,
+   "today_since": "2026-12-11T00:00:00+01:00",
+   "today_hours": 24
+  }
+ },
+ "volume_split_24h": {
+  "spot_usdt": 1299538301,
+  "perp_usdt": 12063925892,
+  "perp_spot_ratio": 9.283
+ },
+ "volume_read": {
+  "hourly": [
+   {
+    "open_time_paris": "2026-12-10T23:00:00+01:00",
+    "hour": 23,
+    "session": "night",
+    "session_date": "2026-12-10",
+    "volume_usdt": 43862378,
+    "delta_btc": -138.798,
+    "imbalance_pct": -14.9,
+    "change_pct": -0.82,
+    "rvol": 0.617,
+    "hours_in_avg": 20,
+    "rvol_we": 0.637,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T00:00:00+01:00",
+    "hour": 0,
+    "session": "night",
+    "session_date": "2026-12-10",
+    "volume_usdt": 56055352,
+    "delta_btc": -176.7,
+    "imbalance_pct": -14.8,
+    "change_pct": -0.11,
+    "rvol": 0.593,
+    "hours_in_avg": 20,
+    "rvol_we": 0.34,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T01:00:00+01:00",
+    "hour": 1,
+    "session": "asia",
+    "session_date": "2026-12-11",
+    "volume_usdt": 70275419,
+    "delta_btc": 208.844,
+    "imbalance_pct": 14.0,
+    "change_pct": 0.92,
+    "rvol": 0.88,
+    "hours_in_avg": 20,
+    "rvol_we": 0.688,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T02:00:00+01:00",
+    "hour": 2,
+    "session": "asia",
+    "session_date": "2026-12-11",
+    "volume_usdt": 48750244,
+    "delta_btc": 138.619,
+    "imbalance_pct": 13.4,
+    "change_pct": -0.21,
+    "rvol": 0.676,
+    "hours_in_avg": 20,
+    "rvol_we": 0.436,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T03:00:00+01:00",
+    "hour": 3,
+    "session": "asia",
+    "session_date": "2026-12-11",
+    "volume_usdt": 43950161,
+    "delta_btc": -141.117,
+    "imbalance_pct": -15.1,
+    "change_pct": -1.05,
+    "rvol": 0.528,
+    "hours_in_avg": 20,
+    "rvol_we": 0.361,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T04:00:00+01:00",
+    "hour": 4,
+    "session": "asia",
+    "session_date": "2026-12-11",
+    "volume_usdt": 63258799,
+    "delta_btc": -122.646,
+    "imbalance_pct": -9.0,
+    "change_pct": -0.23,
+    "rvol": 0.79,
+    "hours_in_avg": 20,
+    "rvol_we": 0.561,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T05:00:00+01:00",
+    "hour": 5,
+    "session": "asia",
+    "session_date": "2026-12-11",
+    "volume_usdt": 33038421,
+    "delta_btc": 36.342,
+    "imbalance_pct": 5.2,
+    "change_pct": 0.1,
+    "rvol": 0.465,
+    "hours_in_avg": 20,
+    "rvol_we": 0.333,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T06:00:00+01:00",
+    "hour": 6,
+    "session": "asia",
+    "session_date": "2026-12-11",
+    "volume_usdt": 28707224,
+    "delta_btc": -22.683,
+    "imbalance_pct": -3.7,
+    "change_pct": -0.17,
+    "rvol": 0.383,
+    "hours_in_avg": 20,
+    "rvol_we": 0.399,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T07:00:00+01:00",
+    "hour": 7,
+    "session": "asia",
+    "session_date": "2026-12-11",
+    "volume_usdt": 32698114,
+    "delta_btc": 69.508,
+    "imbalance_pct": 9.9,
+    "change_pct": 0.5,
+    "rvol": 0.366,
+    "hours_in_avg": 20,
+    "rvol_we": 0.362,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T08:00:00+01:00",
+    "hour": 8,
+    "session": "asia",
+    "session_date": "2026-12-11",
+    "volume_usdt": 69784672,
+    "delta_btc": 100.117,
+    "imbalance_pct": 6.7,
+    "change_pct": -1.16,
+    "rvol": 0.73,
+    "hours_in_avg": 20,
+    "rvol_we": 0.805,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T09:00:00+01:00",
+    "hour": 9,
+    "session": "europe",
+    "session_date": "2026-12-11",
+    "volume_usdt": 50090118,
+    "delta_btc": 29.243,
+    "imbalance_pct": 2.7,
+    "change_pct": 0.45,
+    "rvol": 0.508,
+    "hours_in_avg": 20,
+    "rvol_we": 0.541,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T10:00:00+01:00",
+    "hour": 10,
+    "session": "europe",
+    "session_date": "2026-12-11",
+    "volume_usdt": 31630327,
+    "delta_btc": 77.563,
+    "imbalance_pct": 11.4,
+    "change_pct": 0.75,
+    "rvol": 0.293,
+    "hours_in_avg": 20,
+    "rvol_we": 0.37,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T11:00:00+01:00",
+    "hour": 11,
+    "session": "europe",
+    "session_date": "2026-12-11",
+    "volume_usdt": 42615212,
+    "delta_btc": 28.872,
+    "imbalance_pct": 3.2,
+    "change_pct": -0.05,
+    "rvol": 0.379,
+    "hours_in_avg": 20,
+    "rvol_we": 0.331,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T12:00:00+01:00",
+    "hour": 12,
+    "session": "europe",
+    "session_date": "2026-12-11",
+    "volume_usdt": 52569487,
+    "delta_btc": -186.879,
+    "imbalance_pct": -16.7,
+    "change_pct": 0.22,
+    "rvol": 0.622,
+    "hours_in_avg": 20,
+    "rvol_we": 0.568,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T13:00:00+01:00",
+    "hour": 13,
+    "session": "europe",
+    "session_date": "2026-12-11",
+    "volume_usdt": 41723138,
+    "delta_btc": -235.696,
+    "imbalance_pct": -26.4,
+    "change_pct": -0.41,
+    "rvol": 0.297,
+    "hours_in_avg": 20,
+    "rvol_we": 0.261,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T14:00:00+01:00",
+    "hour": 14,
+    "session": "europe",
+    "session_date": "2026-12-11",
+    "volume_usdt": 44064307,
+    "delta_btc": -146.486,
+    "imbalance_pct": -15.5,
+    "change_pct": -0.37,
+    "rvol": 0.333,
+    "hours_in_avg": 20,
+    "rvol_we": 0.307,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T15:00:00+01:00",
+    "hour": 15,
+    "session": "us",
+    "session_date": "2026-12-11",
+    "volume_usdt": 120948189,
+    "delta_btc": -290.97,
+    "imbalance_pct": -11.1,
+    "change_pct": -1.85,
+    "rvol": 0.828,
+    "hours_in_avg": 20,
+    "rvol_we": 1.175,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T16:00:00+01:00",
+    "hour": 16,
+    "session": "us",
+    "session_date": "2026-12-11",
+    "volume_usdt": 172910306,
+    "delta_btc": -17.321,
+    "imbalance_pct": -0.5,
+    "change_pct": 2.16,
+    "rvol": 1.522,
+    "hours_in_avg": 20,
+    "rvol_we": 1.877,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T17:00:00+01:00",
+    "hour": 17,
+    "session": "us",
+    "session_date": "2026-12-11",
+    "volume_usdt": 69990218,
+    "delta_btc": -271.343,
+    "imbalance_pct": -18.1,
+    "change_pct": 0.08,
+    "rvol": 0.883,
+    "hours_in_avg": 20,
+    "rvol_we": 0.965,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T18:00:00+01:00",
+    "hour": 18,
+    "session": "us",
+    "session_date": "2026-12-11",
+    "volume_usdt": 65337438,
+    "delta_btc": 39.173,
+    "imbalance_pct": 2.8,
+    "change_pct": 0.52,
+    "rvol": 0.89,
+    "hours_in_avg": 20,
+    "rvol_we": 0.914,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T19:00:00+01:00",
+    "hour": 19,
+    "session": "us",
+    "session_date": "2026-12-11",
+    "volume_usdt": 28851882,
+    "delta_btc": 10.896,
+    "imbalance_pct": 1.8,
+    "change_pct": -0.38,
+    "rvol": 0.347,
+    "hours_in_avg": 20,
+    "rvol_we": 0.521,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T20:00:00+01:00",
+    "hour": 20,
+    "session": "us",
+    "session_date": "2026-12-11",
+    "volume_usdt": 25844403,
+    "delta_btc": -46.917,
+    "imbalance_pct": -8.5,
+    "change_pct": -0.35,
+    "rvol": 0.364,
+    "hours_in_avg": 20,
+    "rvol_we": 0.572,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T21:00:00+01:00",
+    "hour": 21,
+    "session": "us",
+    "session_date": "2026-12-11",
+    "volume_usdt": 36672393,
+    "delta_btc": -128.697,
+    "imbalance_pct": -16.3,
+    "change_pct": -0.27,
+    "rvol": 0.437,
+    "hours_in_avg": 20,
+    "rvol_we": 0.746,
+    "hours_in_avg_we": 8
+   },
+   {
+    "open_time_paris": "2026-12-11T22:00:00+01:00",
+    "hour": 22,
+    "session": "night",
+    "session_date": "2026-12-11",
+    "volume_usdt": 22622463,
+    "delta_btc": 60.16,
+    "imbalance_pct": 12.4,
+    "change_pct": 0.45,
+    "rvol": 0.317,
+    "hours_in_avg": 20,
+    "rvol_we": 0.36,
+    "hours_in_avg_we": 8
+   }
+  ],
+  "perp_hourly": [
+   {
+    "open_time_paris": "2026-12-10T23:00:00+01:00",
+    "volume_usdt": 343047977,
+    "delta_btc": -1313.559,
+    "imbalance_pct": -18.1,
+    "perp_spot_ratio": 7.821
+   },
+   {
+    "open_time_paris": "2026-12-11T00:00:00+01:00",
+    "volume_usdt": 489231227,
+    "delta_btc": -635.494,
+    "imbalance_pct": -6.1,
+    "perp_spot_ratio": 8.728
+   },
+   {
+    "open_time_paris": "2026-12-11T01:00:00+01:00",
+    "volume_usdt": 554197844,
+    "delta_btc": 1887.829,
+    "imbalance_pct": 16.0,
+    "perp_spot_ratio": 7.886
+   },
+   {
+    "open_time_paris": "2026-12-11T02:00:00+01:00",
+    "volume_usdt": 395996650,
+    "delta_btc": -104.309,
+    "imbalance_pct": -1.2,
+    "perp_spot_ratio": 8.123
+   },
+   {
+    "open_time_paris": "2026-12-11T03:00:00+01:00",
+    "volume_usdt": 440066268,
+    "delta_btc": -895.55,
+    "imbalance_pct": -9.6,
+    "perp_spot_ratio": 10.013
+   },
+   {
+    "open_time_paris": "2026-12-11T04:00:00+01:00",
+    "volume_usdt": 709234312,
+    "delta_btc": -728.69,
+    "imbalance_pct": -4.8,
+    "perp_spot_ratio": 11.212
+   },
+   {
+    "open_time_paris": "2026-12-11T05:00:00+01:00",
+    "volume_usdt": 389198381,
+    "delta_btc": 924.42,
+    "imbalance_pct": 11.1,
+    "perp_spot_ratio": 11.78
+   },
+   {
+    "open_time_paris": "2026-12-11T06:00:00+01:00",
+    "volume_usdt": 234221407,
+    "delta_btc": 205.913,
+    "imbalance_pct": 4.1,
+    "perp_spot_ratio": 8.159
+   },
+   {
+    "open_time_paris": "2026-12-11T07:00:00+01:00",
+    "volume_usdt": 336305161,
+    "delta_btc": 605.335,
+    "imbalance_pct": 8.4,
+    "perp_spot_ratio": 10.285
+   },
+   {
+    "open_time_paris": "2026-12-11T08:00:00+01:00",
+    "volume_usdt": 586184153,
+    "delta_btc": -736.975,
+    "imbalance_pct": -5.8,
+    "perp_spot_ratio": 8.4
+   },
+   {
+    "open_time_paris": "2026-12-11T09:00:00+01:00",
+    "volume_usdt": 546040748,
+    "delta_btc": 96.656,
+    "imbalance_pct": 0.8,
+    "perp_spot_ratio": 10.901
+   },
+   {
+    "open_time_paris": "2026-12-11T10:00:00+01:00",
+    "volume_usdt": 356950974,
+    "delta_btc": 1331.172,
+    "imbalance_pct": 17.4,
+    "perp_spot_ratio": 11.285
+   },
+   {
+    "open_time_paris": "2026-12-11T11:00:00+01:00",
+    "volume_usdt": 458746459,
+    "delta_btc": 400.498,
+    "imbalance_pct": 4.1,
+    "perp_spot_ratio": 10.765
+   },
+   {
+    "open_time_paris": "2026-12-11T12:00:00+01:00",
+    "volume_usdt": 381536891,
+    "delta_btc": 604.148,
+    "imbalance_pct": 7.4,
+    "perp_spot_ratio": 7.258
+   },
+   {
+    "open_time_paris": "2026-12-11T13:00:00+01:00",
+    "volume_usdt": 299702472,
+    "delta_btc": -223.619,
+    "imbalance_pct": -3.5,
+    "perp_spot_ratio": 7.183
+   },
+   {
+    "open_time_paris": "2026-12-11T14:00:00+01:00",
+    "volume_usdt": 352725827,
+    "delta_btc": 219.331,
+    "imbalance_pct": 2.9,
+    "perp_spot_ratio": 8.005
+   },
+   {
+    "open_time_paris": "2026-12-11T15:00:00+01:00",
+    "volume_usdt": 1318102654,
+    "delta_btc": -1357.681,
+    "imbalance_pct": -4.8,
+    "perp_spot_ratio": 10.898
+   },
+   {
+    "open_time_paris": "2026-12-11T16:00:00+01:00",
+    "volume_usdt": 1636457721,
+    "delta_btc": 61.269,
+    "imbalance_pct": 0.2,
+    "perp_spot_ratio": 9.464
+   },
+   {
+    "open_time_paris": "2026-12-11T17:00:00+01:00",
+    "volume_usdt": 688537255,
+    "delta_btc": 576.789,
+    "imbalance_pct": 3.9,
+    "perp_spot_ratio": 9.838
+   },
+   {
+    "open_time_paris": "2026-12-11T18:00:00+01:00",
+    "volume_usdt": 553674615,
+    "delta_btc": 1028.653,
+    "imbalance_pct": 8.7,
+    "perp_spot_ratio": 8.474
+   },
+   {
+    "open_time_paris": "2026-12-11T19:00:00+01:00",
+    "volume_usdt": 302110875,
+    "delta_btc": -334.541,
+    "imbalance_pct": -5.2,
+    "perp_spot_ratio": 10.471
+   },
+   {
+    "open_time_paris": "2026-12-11T20:00:00+01:00",
+    "volume_usdt": 321424024,
+    "delta_btc": -334.857,
+    "imbalance_pct": -4.9,
+    "perp_spot_ratio": 12.437
+   },
+   {
+    "open_time_paris": "2026-12-11T21:00:00+01:00",
+    "volume_usdt": 290506395,
+    "delta_btc": -59.833,
+    "imbalance_pct": -1.0,
+    "perp_spot_ratio": 7.922
+   },
+   {
+    "open_time_paris": "2026-12-11T22:00:00+01:00",
+    "volume_usdt": 245455159,
+    "delta_btc": 173.383,
+    "imbalance_pct": 3.3,
+    "perp_spot_ratio": 10.85
+   }
+  ],
+  "sessions": [
+   {
+    "date": "2026-12-10",
+    "session": "asia",
+    "label": "Asie",
+    "hours": 8,
+    "hours_closed": 8,
+    "volume_usdt": 526864714,
+    "rvol": 0.817,
+    "sessions_in_avg": 20,
+    "delta_btc": -1579.657,
+    "imbalance_pct": -14.7,
+    "change_pct": -3.88,
+    "perp_volume_usdt": 3922976379,
+    "perp_rvol": 0.764,
+    "perp_delta_btc": -428.668,
+    "perp_imbalance_pct": -0.5
+   },
+   {
+    "date": "2026-12-10",
+    "session": "europe",
+    "label": "Europe",
+    "hours": 6,
+    "hours_closed": 6,
+    "volume_usdt": 407521524,
+    "rvol": 0.609,
+    "sessions_in_avg": 20,
+    "delta_btc": -216.97,
+    "imbalance_pct": -2.6,
+    "change_pct": -0.68,
+    "perp_volume_usdt": 4674189538,
+    "perp_rvol": 0.849,
+    "perp_delta_btc": 1591.456,
+    "perp_imbalance_pct": 1.6
+   },
+   {
+    "date": "2026-12-10",
+    "session": "us",
+    "label": "US",
+    "hours": 7,
+    "hours_closed": 7,
+    "volume_usdt": 468685874,
+    "rvol": 0.678,
+    "sessions_in_avg": 20,
+    "delta_btc": -402.744,
+    "imbalance_pct": -4.1,
+    "change_pct": -1.69,
+    "perp_volume_usdt": 4609284588,
+    "perp_rvol": 0.651,
+    "perp_delta_btc": -461.43,
+    "perp_imbalance_pct": -0.5
+   },
+   {
+    "date": "2026-12-10",
+    "session": "night",
+    "label": "Nuit",
+    "hours": 3,
+    "hours_closed": 3,
+    "volume_usdt": 146045236,
+    "rvol": 0.608,
+    "sessions_in_avg": 20,
+    "delta_btc": -234.268,
+    "imbalance_pct": -7.6,
+    "change_pct": -0.88,
+    "perp_volume_usdt": 1182431998,
+    "perp_rvol": 0.661,
+    "perp_delta_btc": -2360.797,
+    "perp_imbalance_pct": -9.4
+   },
+   {
+    "date": "2026-12-11",
+    "session": "asia",
+    "label": "Asie",
+    "hours": 8,
+    "hours_closed": 8,
+    "volume_usdt": 390463053,
+    "rvol": 0.604,
+    "sessions_in_avg": 20,
+    "delta_btc": 266.984,
+    "imbalance_pct": 3.2,
+    "change_pct": -1.31,
+    "perp_volume_usdt": 3645404177,
+    "perp_rvol": 0.721,
+    "perp_delta_btc": 1157.973,
+    "perp_imbalance_pct": 1.5
+   },
+   {
+    "date": "2026-12-11",
+    "session": "europe",
+    "label": "Europe",
+    "hours": 6,
+    "hours_closed": 6,
+    "volume_usdt": 262692589,
+    "rvol": 0.388,
+    "sessions_in_avg": 20,
+    "delta_btc": -433.383,
+    "imbalance_pct": -7.7,
+    "change_pct": 0.6,
+    "perp_volume_usdt": 2395703372,
+    "perp_rvol": 0.431,
+    "perp_delta_btc": 2428.186,
+    "perp_imbalance_pct": 4.7
+   },
+   {
+    "date": "2026-12-11",
+    "session": "us",
+    "label": "US",
+    "hours": 7,
+    "hours_closed": 7,
+    "volume_usdt": 520554828,
+    "rvol": 0.8,
+    "sessions_in_avg": 20,
+    "delta_btc": -705.18,
+    "imbalance_pct": -6.3,
+    "change_pct": -0.13,
+    "perp_volume_usdt": 5110813538,
+    "perp_rvol": 0.774,
+    "perp_delta_btc": -420.201,
+    "perp_imbalance_pct": -0.4
+   },
+   {
+    "date": "2026-12-11",
+    "session": "night",
+    "label": "Nuit",
+    "hours": 3,
+    "hours_closed": 1,
+    "volume_usdt": 22622463,
+    "rvol": 0.317,
+    "sessions_in_avg": 20,
+    "delta_btc": 60.16,
+    "imbalance_pct": 12.4,
+    "change_pct": 0.45,
+    "perp_volume_usdt": 245455159,
+    "perp_rvol": 0.454,
+    "perp_delta_btc": 173.383,
+    "perp_imbalance_pct": 3.3
+   }
+  ],
+  "baseline": {
+   "days": 14,
+   "from": "2026-11-27",
+   "to": "2026-12-10",
+   "perp_spot_ratio": {
+    "median": 9.331,
+    "min": 6.344,
+    "max": 11.842,
+    "n": 14,
+    "current": 9.283,
+    "current_vs_median": 0.995
+   },
+   "hl_share": {
+    "median": 0.2486,
+    "min": 0.1889,
+    "max": 0.3844,
+    "n": 14,
+    "current": 0.2349,
+    "current_vs_median": 0.945
+   },
+   "spot_usdt": {
+    "median": 1500257774,
+    "min": 553916838,
+    "max": 6755075727,
+    "n": 14,
+    "current": 1299538301,
+    "current_vs_median": 0.866
+   }
+  },
+  "profile": {
+   "24h": {
+    "step": 250,
+    "candles": 24,
+    "from": "2026-12-10T23:00:00+01:00",
+    "to": "2026-12-11T23:00:00+01:00",
+    "volume_usdt": 1296250664,
+    "poc": 46875.0,
+    "poc_line": {
+     "low": 46750,
+     "high": 47000
+    },
+    "vah": 47250,
+    "val": 46500,
+    "value_area_pct": 72.8,
+    "lvn": [],
+    "price_line": {
+     "low": 46750,
+     "high": 47000
+    },
+    "lines": [
+     {
+      "low": 45500,
+      "high": 45750,
+      "volume_usdt": 20689416,
+      "delta_btc": -20.307,
+      "imbalance_pct": -4.5
+     },
+     {
+      "low": 45750,
+      "high": 46000,
+      "volume_usdt": 61271048,
+      "delta_btc": -74.3,
+      "imbalance_pct": -5.6
+     },
+     {
+      "low": 46000,
+      "high": 46250,
+      "volume_usdt": 64956329,
+      "delta_btc": -69.013,
+      "imbalance_pct": -4.9
+     },
+     {
+      "low": 46250,
+      "high": 46500,
+      "volume_usdt": 146834323,
+      "delta_btc": -80.056,
+      "imbalance_pct": -2.5
+     },
+     {
+      "low": 46500,
+      "high": 46750,
+      "volume_usdt": 354677337,
+      "delta_btc": -406.288,
+      "imbalance_pct": -5.3
+     },
+     {
+      "low": 46750,
+      "high": 47000,
+      "volume_usdt": 417669741,
+      "delta_btc": -407.746,
+      "imbalance_pct": -4.6
+     },
+     {
+      "low": 47000,
+      "high": 47250,
+      "volume_usdt": 170869331,
+      "delta_btc": -112.874,
+      "imbalance_pct": -3.1
+     },
+     {
+      "low": 47250,
+      "high": 47500,
+      "volume_usdt": 59283139,
+      "delta_btc": 43.667,
+      "imbalance_pct": 3.5
+     }
+    ]
+   },
+   "7d": {
+    "step": 250,
+    "candles": 168,
+    "from": "2026-12-04T23:00:00+01:00",
+    "to": "2026-12-11T23:00:00+01:00",
+    "volume_usdt": 17490968802,
+    "poc": 47625.0,
+    "poc_line": {
+     "low": 47500,
+     "high": 47750
+    },
+    "vah": 49000,
+    "val": 43750,
+    "value_area_pct": 70.2,
+    "lvn": [
+     {
+      "low": 45250,
+      "high": 45750,
+      "lines": 2,
+      "volume_usdt": 476906887
+     }
+    ],
+    "price_line": {
+     "low": 46750,
+     "high": 47000
+    },
+    "lines": [
+     {
+      "low": 40750,
+      "high": 41000,
+      "volume_usdt": 37365589,
+      "delta_btc": -7.604,
+      "imbalance_pct": -0.8
+     },
+     {
+      "low": 41000,
+      "high": 41250,
+      "volume_usdt": 73683560,
+      "delta_btc": -31.637,
+      "imbalance_pct": -1.8
+     },
+     {
+      "low": 41250,
+      "high": 41500,
+      "volume_usdt": 119430711,
+      "delta_btc": -83.742,
+      "imbalance_pct": -2.9
+     },
+     {
+      "low": 41500,
+      "high": 41750,
+      "volume_usdt": 119430711,
+      "delta_btc": -83.742,
+      "imbalance_pct": -2.9
+     },
+     {
+      "low": 41750,
+      "high": 42000,
+      "volume_usdt": 121488097,
+      "delta_btc": -81.436,
+      "imbalance_pct": -2.8
+     },
+     {
+      "low": 42000,
+      "high": 42250,
+      "volume_usdt": 311047589,
+      "delta_btc": -78.219,
+      "imbalance_pct": -1.1
+     },
+     {
+      "low": 42250,
+      "high": 42500,
+      "volume_usdt": 339020727,
+      "delta_btc": -43.08,
+      "imbalance_pct": -0.5
+     },
+     {
+      "low": 42500,
+      "high": 42750,
+      "volume_usdt": 347588186,
+      "delta_btc": -60.464,
+      "imbalance_pct": -0.7
+     },
+     {
+      "low": 42750,
+      "high": 43000,
+      "volume_usdt": 398528080,
+      "delta_btc": -75.981,
+      "imbalance_pct": -0.8
+     },
+     {
+      "low": 43000,
+      "high": 43250,
+      "volume_usdt": 574094305,
+      "delta_btc": -173.988,
+      "imbalance_pct": -1.3
+     },
+     {
+      "low": 43250,
+      "high": 43500,
+      "volume_usdt": 600404220,
+      "delta_btc": -90.709,
+      "imbalance_pct": -0.7
+     },
+     {
+      "low": 43500,
+      "high": 43750,
+      "volume_usdt": 555248250,
+      "delta_btc": -104.509,
+      "imbalance_pct": -0.8
+     },
+     {
+      "low": 43750,
+      "high": 44000,
+      "volume_usdt": 623774338,
+      "delta_btc": 7.413,
+      "imbalance_pct": 0.1
+     },
+     {
+      "low": 44000,
+      "high": 44250,
+      "volume_usdt": 627274580,
+      "delta_btc": -63.946,
+      "imbalance_pct": -0.5
+     },
+     {
+      "low": 44250,
+      "high": 44500,
+      "volume_usdt": 647829301,
+      "delta_btc": -358.167,
+      "imbalance_pct": -2.5
+     },
+     {
+      "low": 44500,
+      "high": 44750,
+      "volume_usdt": 584284755,
+      "delta_btc": -217.482,
+      "imbalance_pct": -1.7
+     },
+     {
+      "low": 44750,
+      "high": 45000,
+      "volume_usdt": 610886297,
+      "delta_btc": -522.791,
+      "imbalance_pct": -3.8
+     },
+     {
+      "low": 45000,
+      "high": 45250,
+      "volume_usdt": 472174082,
+      "delta_btc": -694.599,
+      "imbalance_pct": -6.6
+     },
+     {
+      "low": 45250,
+      "high": 45500,
+      "volume_usdt": 261132697,
+      "delta_btc": -482.567,
+      "imbalance_pct": -8.4
+     },
+     {
+      "low": 45500,
+      "high": 45750,
+      "volume_usdt": 215774190,
+      "delta_btc": -434.359,
+      "imbalance_pct": -9.2
+     },
+     {
+      "low": 45750,
+      "high": 46000,
+      "volume_usdt": 353680675,
+      "delta_btc": -556.155,
+      "imbalance_pct": -7.2
+     },
+     {
+      "low": 46000,
+      "high": 46250,
+      "volume_usdt": 408304689,
+      "delta_btc": -728.874,
+      "imbalance_pct": -8.2
+     },
+     {
+      "low": 46250,
+      "high": 46500,
+      "volume_usdt": 622061121,
+      "delta_btc": -946.134,
+      "imbalance_pct": -7.1
+     },
+     {
+      "low": 46500,
+      "high": 46750,
+      "volume_usdt": 914090153,
+      "delta_btc": -1527.668,
+      "imbalance_pct": -7.8
+     },
+     {
+      "low": 46750,
+      "high": 47000,
+      "volume_usdt": 1000536154,
+      "delta_btc": -1397.155,
+      "imbalance_pct": -6.5
+     },
+     {
+      "low": 47000,
+      "high": 47250,
+      "volume_usdt": 606654934,
+      "delta_btc": -751.171,
+      "imbalance_pct": -5.8
+     },
+     {
+      "low": 47250,
+      "high": 47500,
+      "volume_usdt": 974870977,
+      "delta_btc": -1378.904,
+      "imbalance_pct": -6.7
+     },
+     {
+      "low": 47500,
+      "high": 47750,
+      "volume_usdt": 1069002812,
+      "delta_btc": -1690.327,
+      "imbalance_pct": -7.5
+     },
+     {
+      "low": 47750,
+      "high": 48000,
+      "volume_usdt": 734533919,
+      "delta_btc": -1052.713,
+      "imbalance_pct": -6.8
+     },
+     {
+      "low": 48000,
+      "high": 48250,
+      "volume_usdt": 497469161,
+      "delta_btc": -573.067,
+      "imbalance_pct": -5.5
+     },
+     {
+      "low": 48250,
+      "high": 48500,
+      "volume_usdt": 416269767,
+      "delta_btc": -378.371,
+      "imbalance_pct": -4.4
+     },
+     {
+      "low": 48500,
+      "high": 48750,
+      "volume_usdt": 390057460,
+      "delta_btc": -519.28,
+      "imbalance_pct": -6.4
+     },
+     {
+      "low": 48750,
+      "high": 49000,
+      "volume_usdt": 243925961,
+      "delta_btc": -451.176,
+      "imbalance_pct": -9.0
+     },
+     {
+      "low": 49000,
+      "high": 49250,
+      "volume_usdt": 154267671,
+      "delta_btc": -195.49,
+      "imbalance_pct": -6.2
+     },
+     {
+      "low": 49250,
+      "high": 49500,
+      "volume_usdt": 135819818,
+      "delta_btc": -126.707,
+      "imbalance_pct": -4.6
+     },
+     {
+      "low": 49500,
+      "high": 49750,
+      "volume_usdt": 250604869,
+      "delta_btc": -65.354,
+      "imbalance_pct": -1.3
+     },
+     {
+      "low": 49750,
+      "high": 50000,
+      "volume_usdt": 210792385,
+      "delta_btc": -180.392,
+      "imbalance_pct": -4.3
+     },
+     {
+      "low": 50000,
+      "high": 50250,
+      "volume_usdt": 179448634,
+      "delta_btc": -240.731,
+      "imbalance_pct": -6.7
+     },
+     {
+      "low": 50250,
+      "high": 50500,
+      "volume_usdt": 225289840,
+      "delta_btc": -267.684,
+      "imbalance_pct": -6.0
+     },
+     {
+      "low": 50500,
+      "high": 50750,
+      "volume_usdt": 246169269,
+      "delta_btc": -221.454,
+      "imbalance_pct": -4.5
+     },
+     {
+      "low": 50750,
+      "high": 51000,
+      "volume_usdt": 192754047,
+      "delta_btc": -312.423,
+      "imbalance_pct": -8.2
+     },
+     {
+      "low": 51000,
+      "high": 51250,
+      "volume_usdt": 23904221,
+      "delta_btc": -61.842,
+      "imbalance_pct": -13.1
+     }
+    ]
+   }
+  },
+  "current_hour_reliable": true,
+  "timeline_text": "Volume 24 h (spot) vs normale de l'heure\n▕ normale · RVOL · ▲▼ imbalance · prix\n── Nuit 10/12 ──\n23h ████▉  ▕                 0,62 ▼15% −0,8%\n00h ████▊  ▕                 0,59 ▼15% −0,1%\n── Asie 11/12 ──\n01h ███████▕                 0,88 ▲14% +0,9%\n02h █████▍ ▕                 0,68 ▲13% −0,2%\n03h ████▎  ▕                 0,53 ▼15% −1,1%\n04h ██████▍▕                 0,79 ▼ 9% −0,2%\n05h ███▊   ▕                 0,47 ▲ 5% +0,1%\n06h ███▏   ▕                 0,38 ▼ 4% −0,2%\n07h ██▉    ▕                 0,37 ▲10% +0,5%\n08h █████▉ ▕                 0,73 ▲ 7% −1,2%\n── Europe 11/12 ──\n09h ████▏  ▕                 0,51 ▲ 3% +0,5%\n10h ██▍    ▕                 0,29 ▲11% +0,8%\n11h ███    ▕                 0,38 ▲ 3% −0,1%\n12h █████  ▕                 0,62 ▼17% +0,2%\n13h ██▍    ▕                 0,30 ▼26% −0,4%\n14h ██▋    ▕                 0,33 ▼16% −0,4%\n── US 11/12 ──\n15h ██████▋▕                 0,83 ▼11% −1,9%\n16h ███████▊████▏            1,52   0% +2,2%\n17h ███████▏                 0,88 ▼18% +0,1%\n18h ███████▏                 0,89 ▲ 3% +0,5%\n19h ██▊    ▕                 0,35 ▲ 2% −0,4%\n20h ██▉    ▕                 0,36 ▼ 8% −0,3%\n21h ███▌   ▕                 0,44 ▼16% −0,3%\n── Nuit 11/12 ──\n22h ██▌    ▕                 0,32 ▲12% +0,5%",
+  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n47,25 ████▏                          59 ▲ 4%\n47,00 ███████████▉                  171 ▼ 3% VAH\n46,75 █████████████████████████████ 418 ▼ 5% ◀ POC\n━━ prix 46 808 $ · 23:58 ━━━━━━━━━━━━━━━━━━━\n46,50 ████████████████████████▋     355 ▼ 5% VAL\n46,25 ██████████▎                   147 ▼ 2%\n46,00 ████▌                          65 ▼ 5%\n45,75 ████▎                          61 ▼ 6%\n45,50 █▍                             21 ▼ 4%"
+ },
+ "derivatives": {
+  "binance": {
+   "open_interest_btc": 107805.71,
+   "open_interest_usd": 5044800541,
+   "open_interest_change_24h_btc": -4273.958,
+   "open_interest_change_24h_pct": -3.81,
+   "open_interest_24h_ago_at": "2026-12-11T00:00:00+01:00",
+   "open_interest_change_1h_btc": -270.3,
+   "open_interest_change_1h_pct": -0.25,
+   "open_interest_1h_ago_at": "2026-12-11T23:00:00+01:00",
+   "funding": {
+    "current_pct": 0.000977,
+    "current_annualized_pct": 1.07,
+    "next_funding_at": "2026-12-12T01:00:00+01:00",
+    "interval_h": 8,
+    "previous": [
+     {
+      "time": "2026-12-11T17:00:00+01:00",
+      "rate_pct": 0.000301
+     },
+     {
+      "time": "2026-12-11T09:00:00+01:00",
+      "rate_pct": 0.002755
+     },
+     {
+      "time": "2026-12-11T01:00:00+01:00",
+      "rate_pct": 0.006635
+     }
+    ]
+   },
+   "long_short_ratio_1h": {
+    "top_traders_positions": {
+     "ratio": 1.6968,
+     "long_pct": 62.92,
+     "short_pct": 37.08,
+     "time": "2026-12-11T23:00:00+01:00"
+    },
+    "top_traders_accounts": {
+     "ratio": 2.5945,
+     "long_pct": 72.18,
+     "short_pct": 27.82,
+     "time": "2026-12-11T23:00:00+01:00"
+    },
+    "all_accounts": {
+     "ratio": 2.2841,
+     "long_pct": 69.55,
+     "short_pct": 30.45,
+     "time": "2026-12-11T23:00:00+01:00"
+    }
+   }
+  },
+  "hyperliquid": {
+   "oracle": 46816.1,
+   "open_interest_btc": 44226.881,
+   "open_interest_usd": 2069862278,
+   "funding_hourly_pct": 0.00125,
+   "funding_annualized_pct": 10.95,
+   "volume_24h_usd": 2833993105,
+   "premium_vs_binance_pct": -0.015
+  }
+ },
+ "liquidations": {
+  "source": "coinalyze",
+  "fetched_at": "2026-12-11T23:58:57+01:00",
+  "interval": "1min",
+  "markets": [
+   "Binance",
+   "Bybit",
+   "Huobi",
+   "OKX"
+  ],
+  "symbols": [
+   "BTCUSDT_PERP.A",
+   "BTCUSD_PERP.A",
+   "BTCUSDT.6",
+   "BTCUSD.6",
+   "BTCUSDT_PERP.3",
+   "BTCUSD_PERP.3",
+   "BTCUSDT_PERP.4",
+   "BTCUSD_PERP.4"
+  ],
+  "1h": {
+   "long_usd": 47240,
+   "short_usd": 627359,
+   "since": "2026-12-11T22:59:00+01:00"
+  },
+  "24h": {
+   "long_usd": 59447093,
+   "short_usd": 23586807,
+   "since": "2026-12-10T23:59:00+01:00"
+  },
+  "last_liquidation_at": "2026-12-11T23:50:00+01:00"
+ },
+ "liquidity": {
+  "computed_at": "2026-12-11T23:37:09+01:00",
+  "price_ref": 46756.8,
+  "price_ref_source": "mark Binance BTCUSDT perp",
+  "bucket_usd": 250,
+  "hl_positions": {
+   "accounts_scanned": 370,
+   "positions": 83,
+   "coverage_pct": 14.62,
+   "notional_usd": 603247819,
+   "without_liq_px": 14,
+   "leverage_hist": [
+    {
+     "leverage": 2,
+     "usd": 637128,
+     "pct": 0.1
+    },
+    {
+     "leverage": 3,
+     "usd": 17238546,
+     "pct": 2.9
+    },
+    {
+     "leverage": 5,
+     "usd": 715660,
+     "pct": 0.1
+    },
+    {
+     "leverage": 8,
+     "usd": 50000019,
+     "pct": 8.3
+    },
+    {
+     "leverage": 10,
+     "usd": 11224673,
+     "pct": 1.9
+    },
+    {
+     "leverage": 12,
+     "usd": 41074735,
+     "pct": 6.8
+    },
+    {
+     "leverage": 15,
+     "usd": 448396,
+     "pct": 0.1
+    },
+    {
+     "leverage": 20,
+     "usd": 156832559,
+     "pct": 26.0
+    },
+    {
+     "leverage": 21,
+     "usd": 140214,
+     "pct": 0.0
+    },
+    {
+     "leverage": 25,
+     "usd": 23565949,
+     "pct": 3.9
+    },
+    {
+     "leverage": 30,
+     "usd": 45679478,
+     "pct": 7.6
+    },
+    {
+     "leverage": 35,
+     "usd": 8361662,
+     "pct": 1.4
+    },
+    {
+     "leverage": 39,
+     "usd": 67684,
+     "pct": 0.0
+    },
+    {
+     "leverage": 40,
+     "usd": 247261115,
+     "pct": 41.0
+    }
+   ],
+   "bands": {
+    "0-1": {
+     "longs_below_usd": 0,
+     "shorts_above_usd": 1214954
+    },
+    "1-3": {
+     "longs_below_usd": 71927848,
+     "shorts_above_usd": 12127193
+    },
+    "3-5": {
+     "longs_below_usd": 39881964,
+     "shorts_above_usd": 0
+    },
+    "5-10": {
+     "longs_below_usd": 4484209,
+     "shorts_above_usd": 0
+    }
+   },
+   "buckets": [
+    {
+     "low": 41750,
+     "high": 42000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 42000,
+     "high": 42250,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 42250,
+     "high": 42500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 42500,
+     "high": 42750,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 42750,
+     "high": 43000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 43000,
+     "high": 43250,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 43250,
+     "high": 43500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 43500,
+     "high": 43750,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 43750,
+     "high": 44000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 44000,
+     "high": 44250,
+     "longs_usd": 4484209,
+     "shorts_usd": 0,
+     "longs_n": 2,
+     "shorts_n": 0,
+     "n_positions": 2,
+     "max_position_usd": 4035813
+    },
+    {
+     "low": 44250,
+     "high": 44500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 44500,
+     "high": 44750,
+     "longs_usd": 39741750,
+     "shorts_usd": 0,
+     "longs_n": 1,
+     "shorts_n": 0,
+     "n_positions": 1,
+     "max_position_usd": 39741750
+    },
+    {
+     "low": 44750,
+     "high": 45000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 45000,
+     "high": 45250,
+     "longs_usd": 140214,
+     "shorts_usd": 0,
+     "longs_n": 1,
+     "shorts_n": 0,
+     "n_positions": 1,
+     "max_position_usd": 140214
+    },
+    {
+     "low": 45250,
+     "high": 45500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 45500,
+     "high": 45750,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 45750,
+     "high": 46000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 46000,
+     "high": 46250,
+     "longs_usd": 71927848,
+     "shorts_usd": 0,
+     "longs_n": 3,
+     "shorts_n": 0,
+     "n_positions": 3,
+     "max_position_usd": 62129303
+    },
+    {
+     "low": 46250,
+     "high": 46500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 46500,
+     "high": 46750,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 46750,
+     "high": 47000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 47000,
+     "high": 47250,
+     "longs_usd": 0,
+     "shorts_usd": 1214954,
+     "longs_n": 0,
+     "shorts_n": 1,
+     "n_positions": 1,
+     "max_position_usd": 1214954
+    },
+    {
+     "low": 47250,
+     "high": 47500,
+     "longs_usd": 0,
+     "shorts_usd": 12038995,
+     "longs_n": 0,
+     "shorts_n": 3,
+     "n_positions": 3,
+     "max_position_usd": 5608560
+    },
+    {
+     "low": 47500,
+     "high": 47750,
+     "longs_usd": 0,
+     "shorts_usd": 88197,
+     "longs_n": 0,
+     "shorts_n": 1,
+     "n_positions": 1,
+     "max_position_usd": 88197
+    },
+    {
+     "low": 47750,
+     "high": 48000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 48000,
+     "high": 48250,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 48250,
+     "high": 48500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 48500,
+     "high": 48750,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 48750,
+     "high": 49000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 49000,
+     "high": 49250,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 49250,
+     "high": 49500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 49500,
+     "high": 49750,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 49750,
+     "high": 50000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 50000,
+     "high": 50250,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 50250,
+     "high": 50500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 50500,
+     "high": 50750,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 50750,
+     "high": 51000,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 51000,
+     "high": 51250,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 51250,
+     "high": 51500,
+     "longs_usd": 0,
+     "shorts_usd": 0,
+     "longs_n": 0,
+     "shorts_n": 0,
+     "n_positions": 0,
+     "max_position_usd": 0
+    },
+    {
+     "low": 51500,
+     "high": 51750,
+     "longs_usd": 0,
+     "shorts_usd": 1015630,
+     "longs_n": 0,
+     "shorts_n": 1,
+     "n_positions": 1,
+     "max_position_usd": 1015630
+    }
+   ],
+   "clusters_above": [
+    {
+     "low": 47000,
+     "high": 47250,
+     "usd": 1214954,
+     "dist_pct": 0.52
+    },
+    {
+     "low": 47250,
+     "high": 47500,
+     "usd": 12038995,
+     "dist_pct": 1.05
+    },
+    {
+     "low": 47500,
+     "high": 47750,
+     "usd": 88197,
+     "dist_pct": 1.59
+    }
+   ],
+   "clusters_below": [
+    {
+     "low": 46000,
+     "high": 46250,
+     "usd": 71927848,
+     "dist_pct": -1.08
+    },
+    {
+     "low": 45000,
+     "high": 45250,
+     "usd": 140214,
+     "dist_pct": -3.22
+    },
+    {
+     "low": 44500,
+     "high": 44750,
+     "usd": 39741750,
+     "dist_pct": -4.29
+    },
+    {
+     "low": 44000,
+     "high": 44250,
+     "usd": 4484209,
+     "dist_pct": -5.36
+    }
+   ]
+  },
+  "estimated": {
+   "window_days": 29,
+   "params": {
+    "model_version": 2,
+    "interval": "5m",
+    "entry": "prix typique (haut + bas + clôture) / 3 de la bougie spot 5 min",
+    "side": "long si delta acheteur > 0, short si < 0, moitié-moitié si nul",
+    "leverage_weights": {
+     "5": 0.1,
+     "10": 0.15,
+     "15": 0.1,
+     "20": 0.1,
+     "25": 0.1,
+     "30": 0.1,
+     "40": 0.1,
+     "50": 0.1,
+     "75": 0.075,
+     "100": 0.075
+    },
+    "family_weights": {
+     "5-15": 0.35,
+     "20-30": 0.3,
+     "40-50": 0.2,
+     "75-100": 0.15
+    },
+    "mmr": 0.004,
+    "spread_pct": 0.3,
+    "kernel": "triangulaire sur ±0,3 % du prix de liquidation, tronqué au prix et renormalisé (un long reste sous le prix, un short au-dessus) ; le retrait se juge sur le prix de liquidation exact",
+    "reduction": "baisse d'OI : prorata sur toutes les positions ouvertes",
+    "removal": "bougie 5 min postérieure qui touche le prix de liquidation"
+   },
+   "steps": 8352,
+   "bands": {
+    "0-1": {
+     "longs_below_usd": 360661,
+     "shorts_above_usd": 7692265
+    },
+    "1-3": {
+     "longs_below_usd": 48577234,
+     "shorts_above_usd": 60277891
+    },
+    "3-5": {
+     "longs_below_usd": 102684922,
+     "shorts_above_usd": 78480267
+    },
+    "5-10": {
+     "longs_below_usd": 171058082,
+     "shorts_above_usd": 190917063
+    }
+   },
+   "buckets": [
+    {
+     "low": 41750,
+     "high": 42000,
+     "longs_usd": 18964065,
+     "shorts_usd": 0
+    },
+    {
+     "low": 42000,
+     "high": 42250,
+     "longs_usd": 21352458,
+     "shorts_usd": 0
+    },
+    {
+     "low": 42250,
+     "high": 42500,
+     "longs_usd": 22262714,
+     "shorts_usd": 0
+    },
+    {
+     "low": 42500,
+     "high": 42750,
+     "longs_usd": 15909430,
+     "shorts_usd": 0
+    },
+    {
+     "low": 42750,
+     "high": 43000,
+     "longs_usd": 19728086,
+     "shorts_usd": 0
+    },
+    {
+     "low": 43000,
+     "high": 43250,
+     "longs_usd": 23398548,
+     "shorts_usd": 0
+    },
+    {
+     "low": 43250,
+     "high": 43500,
+     "longs_usd": 14545632,
+     "shorts_usd": 0
+    },
+    {
+     "low": 43500,
+     "high": 43750,
+     "longs_usd": 18863944,
+     "shorts_usd": 0
+    },
+    {
+     "low": 43750,
+     "high": 44000,
+     "longs_usd": 18664080,
+     "shorts_usd": 0
+    },
+    {
+     "low": 44000,
+     "high": 44250,
+     "longs_usd": 13002970,
+     "shorts_usd": 0
+    },
+    {
+     "low": 44250,
+     "high": 44500,
+     "longs_usd": 16549417,
+     "shorts_usd": 0
+    },
+    {
+     "low": 44500,
+     "high": 44750,
+     "longs_usd": 27304970,
+     "shorts_usd": 0
+    },
+    {
+     "low": 44750,
+     "high": 45000,
+     "longs_usd": 26259498,
+     "shorts_usd": 0
+    },
+    {
+     "low": 45000,
+     "high": 45250,
+     "longs_usd": 24046550,
+     "shorts_usd": 0
+    },
+    {
+     "low": 45250,
+     "high": 45500,
+     "longs_usd": 41369587,
+     "shorts_usd": 0
+    },
+    {
+     "low": 45500,
+     "high": 45750,
+     "longs_usd": 22710014,
+     "shorts_usd": 0
+    },
+    {
+     "low": 45750,
+     "high": 46000,
+     "longs_usd": 951532,
+     "shorts_usd": 0
+    },
+    {
+     "low": 46000,
+     "high": 46250,
+     "longs_usd": 878305,
+     "shorts_usd": 0
+    },
+    {
+     "low": 46250,
+     "high": 46500,
+     "longs_usd": 496167,
+     "shorts_usd": 0
+    },
+    {
+     "low": 46500,
+     "high": 46750,
+     "longs_usd": 5038,
+     "shorts_usd": 0
+    },
+    {
+     "low": 46750,
+     "high": 47000,
+     "longs_usd": 0,
+     "shorts_usd": 1506708
+    },
+    {
+     "low": 47000,
+     "high": 47250,
+     "longs_usd": 0,
+     "shorts_usd": 7467799
+    },
+    {
+     "low": 47250,
+     "high": 47500,
+     "longs_usd": 0,
+     "shorts_usd": 12262937
+    },
+    {
+     "low": 47500,
+     "high": 47750,
+     "longs_usd": 0,
+     "shorts_usd": 17052372
+    },
+    {
+     "low": 47750,
+     "high": 48000,
+     "longs_usd": 0,
+     "shorts_usd": 17719590
+    },
+    {
+     "low": 48000,
+     "high": 48250,
+     "longs_usd": 0,
+     "shorts_usd": 17900545
+    },
+    {
+     "low": 48250,
+     "high": 48500,
+     "longs_usd": 0,
+     "shorts_usd": 21036647
+    },
+    {
+     "low": 48500,
+     "high": 48750,
+     "longs_usd": 0,
+     "shorts_usd": 19249399
+    },
+    {
+     "low": 48750,
+     "high": 49000,
+     "longs_usd": 0,
+     "shorts_usd": 22802137
+    },
+    {
+     "low": 49000,
+     "high": 49250,
+     "longs_usd": 0,
+     "shorts_usd": 24852668
+    },
+    {
+     "low": 49250,
+     "high": 49500,
+     "longs_usd": 0,
+     "shorts_usd": 17008122
+    },
+    {
+     "low": 49500,
+     "high": 49750,
+     "longs_usd": 0,
+     "shorts_usd": 21058614
+    },
+    {
+     "low": 49750,
+     "high": 50000,
+     "longs_usd": 0,
+     "shorts_usd": 18776412
+    },
+    {
+     "low": 50000,
+     "high": 50250,
+     "longs_usd": 0,
+     "shorts_usd": 10921684
+    },
+    {
+     "low": 50250,
+     "high": 50500,
+     "longs_usd": 0,
+     "shorts_usd": 16452024
+    },
+    {
+     "low": 50500,
+     "high": 50750,
+     "longs_usd": 0,
+     "shorts_usd": 13658746
+    },
+    {
+     "low": 50750,
+     "high": 51000,
+     "longs_usd": 0,
+     "shorts_usd": 11210548
+    },
+    {
+     "low": 51000,
+     "high": 51250,
+     "longs_usd": 0,
+     "shorts_usd": 34121819
+    },
+    {
+     "low": 51250,
+     "high": 51500,
+     "longs_usd": 0,
+     "shorts_usd": 42981139
+    },
+    {
+     "low": 51500,
+     "high": 51750,
+     "longs_usd": 0,
+     "shorts_usd": 39311881
+    }
+   ],
+   "clusters_above": [
+    {
+     "low": 48750,
+     "high": 49000,
+     "usd": 22802137,
+     "dist_pct": 4.26
+    },
+    {
+     "low": 49000,
+     "high": 49250,
+     "usd": 24852668,
+     "dist_pct": 4.8
+    },
+    {
+     "low": 49500,
+     "high": 49750,
+     "usd": 21058614,
+     "dist_pct": 5.87
+    },
+    {
+     "low": 51000,
+     "high": 51250,
+     "usd": 34121819,
+     "dist_pct": 9.08
+    },
+    {
+     "low": 51250,
+     "high": 51500,
+     "usd": 42981139,
+     "dist_pct": 9.61
+    }
+   ],
+   "clusters_below": [
+    {
+     "low": 45250,
+     "high": 45500,
+     "usd": 41369587,
+     "dist_pct": -2.69
+    },
+    {
+     "low": 45000,
+     "high": 45250,
+     "usd": 24046550,
+     "dist_pct": -3.22
+    },
+    {
+     "low": 44750,
+     "high": 45000,
+     "usd": 26259498,
+     "dist_pct": -3.76
+    },
+    {
+     "low": 44500,
+     "high": 44750,
+     "usd": 27304970,
+     "dist_pct": -4.29
+    },
+    {
+     "low": 43000,
+     "high": 43250,
+     "usd": 23398548,
+     "dist_pct": -7.5
+    }
+   ]
+  },
+  "estimated_v1": {
+   "window_days": 29,
+   "params": {
+    "model_version": 1,
+    "leverage_weights": {
+     "10": 0.35,
+     "25": 0.3,
+     "50": 0.2,
+     "100": 0.15
+    },
+    "mmr": 0.004,
+    "spread_pct": 0.0
+   },
+   "steps": 8352,
+   "bands": {
+    "0-1": {
+     "longs_below_usd": 483757,
+     "shorts_above_usd": 3867095
+    },
+    "1-3": {
+     "longs_below_usd": 29563379,
+     "shorts_above_usd": 55070709
+    },
+    "3-5": {
+     "longs_below_usd": 82864541,
+     "shorts_above_usd": 84756418
+    },
+    "5-10": {
+     "longs_below_usd": 246247495,
+     "shorts_above_usd": 188778351
+    }
+   }
+  },
+  "book": {
+   "binance": {
+    "bids_usd": {
+     "0.5": null,
+     "1": null,
+     "2": null
+    },
+    "asks_usd": {
+     "0.5": null,
+     "1": null,
+     "2": null
+    },
+    "depth_pct": {
+     "bids": 0.29,
+     "asks": 0.28
+    },
+    "walls_bid": [
+     {
+      "price": 46630.5,
+      "usd": 1415935,
+      "dist_pct": -0.27
+     },
+     {
+      "price": 46656.3,
+      "usd": 882970,
+      "dist_pct": -0.21
+     },
+     {
+      "price": 46639.2,
+      "usd": 747860,
+      "dist_pct": -0.25
+     }
+    ],
+    "walls_ask": [
+     {
+      "price": 46855.0,
+      "usd": 1501843,
+      "dist_pct": 0.21
+     },
+     {
+      "price": 46802.7,
+      "usd": 932871,
+      "dist_pct": 0.1
+     },
+     {
+      "price": 46863.6,
+      "usd": 890408,
+      "dist_pct": 0.23
+     }
+    ]
+   },
+   "binance_spot": {
+    "bids_usd": {
+     "0.5": 7838121,
+     "1": 8969746,
+     "2": 12240679
+    },
+    "asks_usd": {
+     "0.5": 8569274,
+     "1": 15386701,
+     "2": 20705200
+    },
+    "depth_pct": {
+     "bids": 3.4,
+     "asks": 3.68
+    },
+    "walls_bid": [
+     {
+      "price": 46000.0,
+      "usd": 1393369,
+      "dist_pct": -1.62
+     },
+     {
+      "price": 46641.9,
+      "usd": 386323,
+      "dist_pct": -0.25
+     },
+     {
+      "price": 46710.7,
+      "usd": 342892,
+      "dist_pct": -0.1
+     }
+    ],
+    "walls_ask": [
+     {
+      "price": 47100.0,
+      "usd": 4796846,
+      "dist_pct": 0.73
+     },
+     {
+      "price": 47300.0,
+      "usd": 761508,
+      "dist_pct": 1.16
+     },
+     {
+      "price": 47235.0,
+      "usd": 472350,
+      "dist_pct": 1.02
+     }
+    ]
+   },
+   "hyperliquid": {
+    "bids_usd": {
+     "0.5": 62536810,
+     "1": 113787286,
+     "2": 143137835
+    },
+    "asks_usd": {
+     "0.5": 49151794,
+     "1": 114176421,
+     "2": 138030445
+    },
+    "depth_pct": {
+     "bids": 4.19,
+     "asks": 4.16
+    },
+    "walls_bid": [
+     {
+      "price": 46600.0,
+      "usd": 40776994,
+      "dist_pct": -0.34
+     },
+     {
+      "price": 46500.0,
+      "usd": 29802362,
+      "dist_pct": -0.55
+     },
+     {
+      "price": 46700.0,
+      "usd": 21759815,
+      "dist_pct": -0.12
+     }
+    ],
+    "walls_ask": [
+     {
+      "price": 46900.0,
+      "usd": 36939271,
+      "dist_pct": 0.31
+     },
+     {
+      "price": 47000.0,
+      "usd": 34624442,
+      "dist_pct": 0.52
+     },
+     {
+      "price": 47100.0,
+      "usd": 22667508,
+      "dist_pct": 0.73
+     }
+    ]
+   }
+  },
+  "duration_s": 231.1,
+  "pockets": [
+   {
+    "layer": "estimated",
+    "side": "shorts",
+    "low": 49250,
+    "high": 51500,
+    "usd": 186189108,
+    "peak_low": 51250,
+    "peak_high": 51500,
+    "peak_usd": 42981139,
+    "dist_near_pct": 5.33,
+    "dist_far_pct": 10.14,
+    "levels": [
+     {
+      "kind": "high_7d",
+      "value": 51100
+     },
+     {
+      "kind": "round_51000",
+      "value": 51000
+     },
+     {
+      "kind": "round_50000",
+      "value": 50000
+     },
+     {
+      "kind": "pivot_day_R1",
+      "value": 49429
+     },
+     {
+      "kind": "pivot_week_P",
+      "value": 49380
+     }
+    ],
+    "beyond": true
+   },
+   {
+    "layer": "estimated",
+    "side": "shorts",
+    "low": 47000,
+    "high": 49250,
+    "usd": 160344094,
+    "peak_low": 49000,
+    "peak_high": 49250,
+    "peak_usd": 24852668,
+    "dist_near_pct": 0.52,
+    "dist_far_pct": 5.33,
+    "levels": [
+     {
+      "kind": "round_49000",
+      "value": 49000
+     },
+     {
+      "kind": "pivot_day_P",
+      "value": 48185
+     },
+     {
+      "kind": "round_48000",
+      "value": 48000
+     },
+     {
+      "kind": "high_24h",
+      "value": 47441
+     },
+     {
+      "kind": "round_47000",
+      "value": 47000
+     }
+    ],
+    "beyond": false
+   },
+   {
+    "layer": "hl_positions",
+    "side": "shorts",
+    "low": 47000,
+    "high": 47500,
+    "usd": 13253949,
+    "peak_low": 47250,
+    "peak_high": 47500,
+    "peak_usd": 12038995,
+    "dist_near_pct": 0.52,
+    "dist_far_pct": 1.59,
+    "levels": [
+     {
+      "kind": "high_24h",
+      "value": 47441
+     },
+     {
+      "kind": "round_47000",
+      "value": 47000
+     }
+    ],
+    "beyond": false
+   },
+   {
+    "layer": "hl_positions",
+    "side": "longs",
+    "low": 46000,
+    "high": 46250,
+    "usd": 71927848,
+    "peak_low": 46000,
+    "peak_high": 46250,
+    "peak_usd": 71927848,
+    "dist_near_pct": -1.08,
+    "dist_far_pct": -1.62,
+    "levels": [
+     {
+      "kind": "round_46000",
+      "value": 46000
+     }
+    ],
+    "beyond": false
+   },
+   {
+    "layer": "estimated",
+    "side": "longs",
+    "low": 44250,
+    "high": 45750,
+    "usd": 158240036,
+    "peak_low": 45250,
+    "peak_high": 45500,
+    "peak_usd": 41369587,
+    "dist_near_pct": -2.15,
+    "dist_far_pct": -5.36,
+    "levels": [
+     {
+      "kind": "pivot_day_S1",
+      "value": 45729
+     },
+     {
+      "kind": "low_24h",
+      "value": 45649
+     },
+     {
+      "kind": "round_45000",
+      "value": 45000
+     }
+    ],
+    "beyond": false
+   },
+   {
+    "layer": "hl_positions",
+    "side": "longs",
+    "low": 44500,
+    "high": 44750,
+    "usd": 39741750,
+    "peak_low": 44500,
+    "peak_high": 44750,
+    "peak_usd": 39741750,
+    "dist_near_pct": -4.29,
+    "dist_far_pct": -4.83,
+    "levels": [],
+    "beyond": false
+   },
+   {
+    "layer": "hl_positions",
+    "side": "longs",
+    "low": 44000,
+    "high": 44250,
+    "usd": 4484209,
+    "peak_low": 44000,
+    "peak_high": 44250,
+    "peak_usd": 4484209,
+    "dist_near_pct": -5.36,
+    "dist_far_pct": -5.9,
+    "levels": [
+     {
+      "kind": "round_44000",
+      "value": 44000
+     }
+    ],
+    "beyond": true
+   },
+   {
+    "layer": "estimated",
+    "side": "longs",
+    "low": 42000,
+    "high": 44250,
+    "usd": 167727862,
+    "peak_low": 43000,
+    "peak_high": 43250,
+    "peak_usd": 23398548,
+    "dist_near_pct": -5.36,
+    "dist_far_pct": -10.17,
+    "levels": [
+     {
+      "kind": "round_44000",
+      "value": 44000
+     },
+     {
+      "kind": "round_43000",
+      "value": 43000
+     },
+     {
+      "kind": "round_42000",
+      "value": 42000
+     }
+    ],
+    "beyond": true
+   }
+  ],
+  "ladder_text": "Liquidité BTC · pas 0,25k$ · prix en k$ · M$ · HL 14,6 % (indice)\n▲ shorts à liquider\n51,25–51,50 ░░░░░░░░░░░░░░░░░░░░░░░░░+  43,0  +9,6%\n51,00–51,25 ░░░░░░░░░░░░░░░░░░░░░       34,1  +9,1% haut 7 j 51,10k · 51k\n50,75–51,00 ░░░░░░░                     11,2  +8,5%\n50,50–50,75 ░░░░░░░░░                   13,7  +8,0%\n50,25–50,50 ░░░░░░░░░░                  16,5  +7,5%\n50,00–50,25 ░░░░░░░                     10,9  +6,9% 50k\n49,75–50,00 ░░░░░░░░░░░░                18,8  +6,4%\n49,50–49,75 ░░░░░░░░░░░░░               21,1  +5,9%\n49,25–49,50 ░░░░░░░░░░░                 17,0  +5,3% R1 jour 49,43k · P sem. 49,38k\n┄┄ +5 % ┄┄ au-dessus : contexte (░) ┄┄┄┄┄┄┄┄\n49,00–49,25 ███████████████▋            24,9  +4,8% ◀ pic · 49k\n48,75–49,00 ██████████████▍             22,8  +4,3%\n48,50–48,75 ████████████▏               19,2  +3,7%\n48,25–48,50 █████████████▎              21,0  +3,2%\n48,00–48,25 ███████████▎                17,9  +2,7% P jour 48,19k · 48k\n47,75–48,00 ███████████▏                17,7  +2,1%\n47,50–47,75 ██████████▊                 17,1  +1,6%\n47,25–47,50 ███████▊                    12,3  +1,1% ◆ HL 12,0 (3 pos.) · mur spot 47,30k (0,8) · haut 24 h 47,44k\n47,00–47,25 ████▊                        7,5  +0,5% ◆ HL 1,2 (1 pos.) · mur HL 47,00k (34,6) · mur spot 47,10k (4,8) · 47k\n46,76–47,00 █                            1,5   prix mur HL 46,90k (36,9)\n━━ prix 46 757 $ · 23:37 ━━━━━━━━━━━━━━━━━━━\n46,75–46,76                              0,0   prix\n46,50–46,75 ▏                            0,0  −0,0% mur HL 46,60k (40,8) · mur spot 46,64k (0,4)\n46,25–46,50 ▎                            0,5  −0,5%\n46,00–46,25 ▌                            0,9  −1,1% ◆ HL 71,9 (3 pos.) · mur spot 46,00k (1,4) · 46k\n45,75–46,00 ▋                            1,0  −1,6%\n45,50–45,75 ██████████████▎             22,7  −2,2% S1 jour 45,73k · bas 24 h 45,65k\n45,25–45,50 ██████████████████████████  41,4  −2,7% ◀ pic\n45,00–45,25 ███████████████▏            24,0  −3,2% 45k\n44,75–45,00 ████████████████▌           26,3  −3,8%\n44,50–44,75 █████████████████▏          27,3  −4,3% ◆ HL 39,7 (1 pos.)\n44,25–44,50 ██████████▍                 16,5  −4,8%\n┄┄ −5 % ┄┄ en dessous : contexte (░) ┄┄┄┄┄┄┄\n44,00–44,25 ░░░░░░░░                    13,0  −5,4% ◆ HL 4,5 (2 pos.) · 44k\n43,75–44,00 ░░░░░░░░░░░░                18,7  −5,9%\n43,50–43,75 ░░░░░░░░░░░░                18,9  −6,4%\n43,25–43,50 ░░░░░░░░░                   14,5  −7,0%\n43,00–43,25 ░░░░░░░░░░░░░░░             23,4  −7,5% 43k\n42,75–43,00 ░░░░░░░░░░░░                19,7  −8,0%\n42,50–42,75 ░░░░░░░░░░                  15,9  −8,6%\n42,25–42,50 ░░░░░░░░░░░░░░              22,3  −9,1%\n42,00–42,25 ░░░░░░░░░░░░░               21,4  −9,6% 42k\n▼ longs à liquider"
+ },
+ "etf_flows": {
+  "fetched_at": "2026-12-11T22:11:27+01:00",
+  "source": "farside",
+  "source_url": "https://farside.co.uk/bitcoin-etf-flow-all-data/",
+  "unit": "M$",
+  "days": [
+   {
+    "date": "2026-11-27",
+    "net_musd": -389.0
+   },
+   {
+    "date": "2026-11-30",
+    "net_musd": -423.5
+   },
+   {
+    "date": "2026-12-01",
+    "net_musd": -314.4
+   },
+   {
+    "date": "2026-12-02",
+    "net_musd": 190.2
+   },
+   {
+    "date": "2026-12-03",
+    "net_musd": -715.6
+   },
+   {
+    "date": "2026-12-04",
+    "net_musd": -535.7
+   },
+   {
+    "date": "2026-12-07",
+    "net_musd": 214.0
+   },
+   {
+    "date": "2026-12-08",
+    "net_musd": 418.2
+   },
+   {
+    "date": "2026-12-09",
+    "net_musd": 177.1
+   },
+   {
+    "date": "2026-12-10",
+    "net_musd": -40.8
+   }
+  ],
+  "week": {
+   "start": "2026-12-07",
+   "days": 4,
+   "net_musd": 768.5
+  },
+  "previous_week": {
+   "start": "2026-11-30",
+   "days": 5,
+   "net_musd": -1799.0
+  },
+  "cross_check": {
+   "source": "coinmarketcap",
+   "url": "https://api.coinmarketcap.com/data-api/v3/etf/overview/netflow/chart?category=btc&range=30d",
+   "days": [
+    {
+     "date": "2026-11-27",
+     "net_musd": -389.0,
+     "diff_musd": 0.0
+    },
+    {
+     "date": "2026-11-30",
+     "net_musd": -423.5,
+     "diff_musd": 0.0
+    },
+    {
+     "date": "2026-12-01",
+     "net_musd": -319.6,
+     "diff_musd": -5.2
+    },
+    {
+     "date": "2026-12-02",
+     "net_musd": 191.1,
+     "diff_musd": 0.9
+    },
+    {
+     "date": "2026-12-03",
+     "net_musd": -720.1,
+     "diff_musd": -4.5
+    },
+    {
+     "date": "2026-12-04",
+     "net_musd": -538.7,
+     "diff_musd": -3.0
+    },
+    {
+     "date": "2026-12-07",
+     "net_musd": 254.9,
+     "diff_musd": 40.9
+    },
+    {
+     "date": "2026-12-08",
+     "net_musd": 418.2,
+     "diff_musd": -0.0
+    },
+    {
+     "date": "2026-12-09",
+     "net_musd": 177.1,
+     "diff_musd": 0.0
+    },
+    {
+     "date": "2026-12-10",
+     "net_musd": -33.1,
+     "diff_musd": 7.7
+    }
+   ],
+   "max_abs_diff_musd": 40.9,
+   "days_diff_over_50_musd": 0
+  },
+  "tried": [
+   {
+    "source": "farside",
+    "ok": true,
+    "role": "source"
+   },
+   {
+    "source": "sosovalue",
+    "ok": false,
+    "message": "api.sosovalue.xyz : HTTP 403"
+   },
+   {
+    "source": "coinmarketcap",
+    "ok": true,
+    "role": "cross_check"
+   }
+  ]
+ },
+ "macro_calendar": {
+  "fetched_at": "2026-12-11T20:11:14+01:00",
+  "window": {
+   "start": "2026-12-11T00:00:00+01:00",
+   "end": "2026-12-18T20:11:14+01:00"
+  },
+  "coverage": {
+   "forexfactory": {
+    "start": "2026-12-06T06:00:00+01:00",
+    "end": "2026-12-13T06:00:00+01:00",
+    "from_cache": false,
+    "fetched_at": "2026-12-11T20:11:14+01:00",
+    "note": null
+   }
+  },
+  "sources_ok": [
+   "forexfactory",
+   "bls",
+   "bea",
+   "eurostat",
+   "ecb",
+   "fomc"
+  ],
+  "excluded_regional": 2,
+  "events": [
+   {
+    "at": "2026-12-11T08:45:00+01:00",
+    "zone": "EUR",
+    "title": "French Final CPI m/m",
+    "importance": "low",
+    "consensus": "-0.7%",
+    "previous": "-0.7%",
+    "source": "forexfactory"
+   },
+   {
+    "at": "2026-12-11T10:00:00+01:00",
+    "zone": "EUR",
+    "title": "Italian Industrial Production m/m",
+    "importance": "low",
+    "consensus": "-0.2%",
+    "previous": "1.2%",
+    "source": "forexfactory"
+   },
+   {
+    "at": "2026-12-11T11:00:00+01:00",
+    "zone": "EUR",
+    "title": "Italian Quarterly Unemployment Rate",
+    "importance": "low",
+    "consensus": "5.6%",
+    "previous": "5.6%",
+    "source": "forexfactory"
+   },
+   {
+    "at": "2026-12-11T11:15:00+01:00",
+    "zone": "EUR",
+    "title": "ECOFIN Meetings",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "forexfactory"
+   },
+   {
+    "at": "2026-12-11T15:40:00+01:00",
+    "zone": "US",
+    "title": "FOMC Member Barkin Speaks",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "forexfactory"
+   },
+   {
+    "at": "2026-12-11T15:40:00+01:00",
+    "zone": "US",
+    "title": "FOMC Member Goolsbee Speaks",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "forexfactory"
+   },
+   {
+    "at": "2026-12-11T20:00:00+01:00",
+    "zone": "US",
+    "title": "FOMC Member Waller Speaks",
+    "importance": "medium",
+    "consensus": null,
+    "previous": null,
+    "source": "forexfactory"
+   },
+   {
+    "at": "2026-12-11T20:15:00+01:00",
+    "zone": "US",
+    "title": "FOMC Member Cook Speaks",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "forexfactory"
+   },
+   {
+    "at": "2026-12-15T14:30:00+01:00",
+    "zone": "US",
+    "title": "Producer Price Index",
+    "importance": "medium",
+    "consensus": null,
+    "previous": null,
+    "source": "bls"
+   },
+   {
+    "at": "2026-12-16T16:00:00+01:00",
+    "zone": "US",
+    "title": "Census of Fatal Occupational Injuries",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "bls"
+   },
+   {
+    "at": "2026-12-16T16:00:00+01:00",
+    "zone": "US",
+    "title": "Employer Costs for Employee Compensation",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "bls"
+   },
+   {
+    "at": "2026-12-17T11:00:00+01:00",
+    "zone": "EUR",
+    "title": "Inflation (HICP)",
+    "importance": "medium",
+    "consensus": null,
+    "previous": null,
+    "source": "eurostat",
+    "time_note": "heure conventionnelle des euro indicators (11:00, l'iCal ne donne que la date)"
+   },
+   {
+    "at": "2026-12-17T14:15:00+01:00",
+    "zone": "EUR",
+    "title": "ECB monetary policy decision",
+    "importance": "high",
+    "consensus": null,
+    "previous": null,
+    "source": "ecb",
+    "time_note": "heure habituelle de la BCE"
+   },
+   {
+    "at": "2026-12-17T14:30:00+01:00",
+    "zone": "US",
+    "title": "U.S. Import and Export Price Indexes",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "bls"
+   },
+   {
+    "at": "2026-12-17T14:45:00+01:00",
+    "zone": "EUR",
+    "title": "ECB press conference",
+    "importance": "high",
+    "consensus": null,
+    "previous": null,
+    "source": "ecb",
+    "time_note": "heure habituelle de la BCE"
+   },
+   {
+    "at": "2026-12-18T14:30:00+01:00",
+    "zone": "US",
+    "title": "U.S. International Transactions and Investment Position, 3rd Quarter 2026",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "bea"
+   },
+   {
+    "at": "2026-12-18T16:00:00+01:00",
+    "zone": "US",
+    "title": "Work Experience of the Population (Annual)",
+    "importance": "low",
+    "consensus": null,
+    "previous": null,
+    "source": "bls"
+   }
+  ]
+ },
+ "market_context": {
+  "fetched_at": "2026-12-11T23:41:37+01:00",
+  "price_eur": 43333.62,
+  "price_eur_source": "binance BTCEUR",
+  "eurusd_ecb": {
+   "rate": 1.082,
+   "date": "2026-12-11",
+   "source": "ecb (EXR D.USD.EUR.SP00.A)"
+  },
+  "ath": {
+   "usd": 126080.0,
+   "date": "2025-10-06T12:57:42+02:00",
+   "price_ref_usd": 46737.0,
+   "dist_pct": -62.93,
+   "source": "coingecko"
+  },
+  "global": {
+   "btc_dominance_pct": 54.09,
+   "total_market_cap_usd": 1739290977816,
+   "total_market_cap_change_24h_pct": -3.69,
+   "updated_at": "2026-12-11T23:32:59+01:00",
+   "source": "coingecko"
+  },
+  "open_interest": {
+   "source": "coinalyze",
+   "total_usd": 11341122679,
+   "by_market_usd": {
+    "Binance": 5737557589,
+    "Bybit": 3565488946,
+    "Huobi": 63221447,
+    "OKX": 1974854697
+   },
+   "symbols": [
+    "BTCUSDT_PERP.A",
+    "BTCUSD_PERP.A",
+    "BTCUSDT.6",
+    "BTCUSD.6",
+    "BTCUSDT_PERP.3",
+    "BTCUSD_PERP.3",
+    "BTCUSDT_PERP.4",
+    "BTCUSD_PERP.4"
+   ],
+   "updated_at": "2026-12-11T23:41:37+01:00"
+  }
+ },
+ "news_candidates": {
+  "fetched_at": "2026-12-11T23:41:37+01:00",
+  "window_h": 36,
+  "count": 80,
+  "per_source": {
+   "coindesk": 20,
+   "theblock": 20,
+   "fed": 2,
+   "sec": 5,
+   "bls": 1,
+   "ecb": 0,
+   "cnbc": 29,
+   "reuters_via_google_news": 20
+  },
+  "filtered_out": 0,
+  "google_news_links": {
+   "resolved": 0,
+   "kept_as_is": 20
+  },
+  "items": [
+   {
+    "published_at": "2026-12-11T23:29:18+01:00",
+    "source": "cnbc",
+    "title": "Trump’s role in Huang return draws increased scrutiny as Nvidia crisis deepens",
+    "link": "https://www.cnbc.com/2026/12/11/nvidia-10-q-jensen-huang-reinstatement-trump-sec.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T23:25:40+01:00",
+    "source": "cnbc",
+    "title": "Supreme Court to weigh dispute over Trump-appointed prosecutors in New York, Nevada",
+    "link": "https://www.cnbc.com/2026/12/11/supreme-court-trump-prosecutors-doj-new-york-nevada.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T23:10:27+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Netflix wins US rights for 2030 and 2034 FIFA World Cup, media reports say",
+    "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQemJoM2FvVG1XNU5CMmIyV0VOV1dvOXRLdWxuNG1iZUtTODFDR3FuRHVPWGFrc2l5UjNBYU1nNUtUYWNXaGZVS0I1R1JYWXFWdHhJSUE2aWpDVTRHaEpqalVRUHFybmdXbFo0bUhqRnhhU0RHdktjeGJQYW1obTFmeEJhRDBWTkJ6N1R2am9ObVRvVWhielpHeWtDMUduV2JJSU9QQkZCdTlfVFFLZ1BpNThQOFRCQXM?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T23:05:40+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Two dead as gunman opens fire at Milwaukee Islamic center, media reports say",
+    "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPUzM2cDdDNi1meWFYbUV2ZzRtNEdTQndrLVIxbkVGY051a0NGNzI5ZmFsd1ZRSTB3YVF5dDhTSmFQeVo3d09uM01GalU0Zjh3cDY3bThQRFF1d0xzcnZCYlh2LVN1c2xyTnJsM2E3NHZGUHFrbnZRUEkwNHFKWVFqUndwVnNOLVVudlMzT1ZhdFl5NkR2YkRUanpYdnRkRnVJTEhBekVVdw?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T23:01:44+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Oil falls on US House vote to curb Iran war, Netanyahu departure",
+    "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYzdESk9pZUNLZ0JCMVBVLTNXQ2VyOTBCdFFyUEdZRkZseV95S2U2UFhtTjhKelp5aDF1ejVjeXFEXzlhMTB2VEVnbkZweGQ5bDcxbWZYdm53UWQ1eGZPT1F4YjJQSmJiNHlnOWYtUm5yZDBaejRRSWlsT3ZqSWNiMDhPTGlQMTRKSGxwTHBTZDUzNXJpX2ZiUFRDY3M1UWI1eGYtdDRKS3l2S0Vsc1hiZ0xvaHA?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:58:28+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Harry and Meghan among millions whose passport data may have been breached",
+    "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPekRURHRIaVBHMjJ6blBKNGQ1Vms4X3gxWVQxZnR0aHNyZmVJbndvSVlnRzd5SzZLOWI2MzlyRWlnZWUxRTV3U1FXWURZa3J0dEdsdkVyWnQ2RnBOaW5YNHhJbWdjLVVVRTBQNE5qZnBSOUUtcjFhSmYtSDljS3dRZXJDNnFLNFY0VWVBVzZ3Y2EwejZCMXdkQ3pHWktNZC1jWUxpTjE3UERJNlA3dEJ3ZjNtdjJlc0RsUXNvbzVYc0hvU3Byb3RBaGt0ZFZtUQ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:51:19+01:00",
+    "source": "reuters_via_google_news",
+    "title": "In home ransacked by Israeli settlers, a Palestinian hopes Eisenkot will be as good as his word",
+    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOY3RvNTdjQm9iM3BHOFEyTGZ4bDFqVW1Gam1PQlQzYW5GQ2d4cV93enBNS1VUUEkxVXhaNjVWLWNsdkdJVzFGNUhxNlFSVndxTENpQmotQk0wMVRiQTNZMmJhRlFuQnlUdDhxZTZQZDFwMVJzX2pBdHB5ekFSSUtyT2Q4SDFWQmdndUJjR3BBT1ZrbDliVllpQzVha1ZlS1M4LTlBX1pDc2d1U2VuLUZlZXYzc1Uxemlua1BpbQ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:45:07+01:00",
+    "source": "reuters_via_google_news",
+    "title": "OpenAI unveils GPT-6.3 Astra as it seeks to keep pace with Anthropic",
+    "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQQ0l3WVFGajh6ZTVmYzdkd19Mcy1jVDg3ZXJVMUtuSjNBRm9YM01Pd0tOaW85YXkxNTlIaGtELVZ3c1dJVTlqZ296Q1NHWEFGTXhjV0E3SEFqTENiQm5nM2VVZ1VFV3J0U1daZEhVWS1xMkgyWGpEX1AtNXdnZjdqNEFtTHJvRjI5LXJ3QndKYzh2Rk80NXNfMUExd0hDUEtHd1U5azBTeFlJdw?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:43:24+01:00",
+    "source": "cnbc",
+    "title": "FDA approves Eli Lilly's Foundayo pill for Type 2 diabetes, expanding use beyond obesity",
+    "link": "https://www.cnbc.com/2026/12/11/fda-approves-foundayo-for-type-2-diabetes.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:42:31+01:00",
+    "source": "cnbc",
+    "title": "Principal outage: What to know as millions of customers can’t access 401(k)s",
+    "link": "https://www.cnbc.com/2026/12/09/principal-outage-account-access.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:41:41+01:00",
+    "source": "cnbc",
+    "title": "Principal outage: American Express, McCormick warn of ongoing disruptions from 401(k) provider",
+    "link": "https://www.cnbc.com/2026/12/11/principal-401k-outage-company-notices.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:35:59+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Yemen's Houthis threaten attacks on Riyadh financial district, Jeddah port",
+    "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNeVlSc1VxNUZod1FSNVZtY2F0SkhSbU1yRWpfLTRTSjBaWS1Sd0R5VHN6ZjFaaEx0SEJZako2ODdVeU1UaWF4OHNmT2h1MEJsV2FHcTZyTE1oYXUyUUNseEVFZV9QbW5odU56LXI2eF9naEg3WUxmcHYzUExLaTlxTEljNkl6YXNMT2dGOG80V2xxMlYzQmRvd1V0UHVzUjNYUTFQTmFPOERVcFpjdFRIeg?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:29:48+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Russia's Putin agrees to a holiday ceasefire in Ukraine",
+    "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQTlhTQXZtbFdmcWV3R3EzbzV6ZjBxWFNxbVpzd29aUTRBSU9wcGJ5ZmFjSzkwSEgxOGR0QWFlX2xXR01sektvVjEtVmJaVWl4SWtYcEpPXzNtdTRURS16Nng4akNHWEM1UXJ5YjV3bWJtRkZzRXR0dmhhRjZKcDNMdWdDMWotVGlkN2ZWQ25ES3lrWnNGemhqZVM0UURDOVNTQjZtSw?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:21:43+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Modi to seek trade deal in Canada as protesters gather ahead of Toronto rally",
+    "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNa1o0ZVRCUTF2eEZHZ0VwRzJnWmpEbWFOWExDZUVzbVNOdzNFbWd2ZU9rUjY3NzYwSkFQSWl0Nk9NcjV6amlnYUdwLWhtWXlKQ2dmT3dwZ0U3N1BzcWJ0T3dBNU5feGU4azk2RkhKNFNIVkFaTENxb1hpMnN1aE1kTnM4M3l2SnNCbHBTb0w2RFppN0VDaG84TGRkWlpVS0w3cXZDRVg2cmN4V09QU0txUWdKdjFJN3JJ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:20:43+01:00",
+    "source": "cnbc",
+    "title": "Nasdaq jumps 1% Friday as tech stocks rally, but index notches losing week",
+    "link": "https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:17:01+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Deloitte says US employee payroll data affected by cybersecurity incident",
+    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQSE82YlFQcXliNVZXMHZlSTZDZG4zdERfcWtjZ2JSbnE5WU9wU2taaENYTjdlVG9ES2tTdV95QnJxbGhnVnhXVHAtNjRBcmRvdVNFLWE0UFJpeVUxcElhQmhfT0JOUnAwTFRCZFFxLUw1eGhwZDJ6emQzVnlJOUFzSkNzb0xBLXRKNXRTTFB4UmNqMWtxaFFCcHoyMTBBbDBPY1VMWVB0RUtHVHhBRXo2UGRMZ0NDdGY2NnRaMw?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:15:14+01:00",
+    "source": "reuters_via_google_news",
+    "title": "US Democrats seek KPMG records on Trump administration and Venezuela oil funds",
+    "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNT1RpMUpreWI0N28tWWJDLWNucGNiQTFIT2prTHllZ29KYm1fZ0hPa25iYjRjcEtjcVRieU5CanRzME02TFI1dzdLczNFQVRzMkFrVERHWUo0U0lZU0p0VmdCSzlzWF9qVkxrUlAtNGdDQzhYSm5lcWRBaEp6T1lubkkxRElHcDg0OG51OGNDZEFrMXJaTS1oMmFnaV9BNzhNaW1DNGlhYUFsQkMxNmVRdTItU0Y3eFY4LUl0QTQwbHk?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:10:38+01:00",
+    "source": "cnbc",
+    "title": "Daylight saving push jeopardizes government funding deal",
+    "link": "https://www.cnbc.com/2026/12/11/government-shutdown-senate.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:06:46+01:00",
+    "source": "reuters_via_google_news",
+    "title": "US Senate tees up vote to avert shutdown, but daylight saving time dispute threatens delay",
+    "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPVk4yNTRGY0Nxdjc3SWxaLUx2RDNqZGZoTERYZEpoN2k1TjRWd1daZ3YwS3lGdWtFVjdva2I0TVVSUThqN0hWUmQzYnkzblRfVENtZVVjMjVZc2UwQnBRcndEUWtEX1hoTVlXcy11SGpJSFo0TGpyWnVCcVh2UnFrSERjV3V4dzdVVGZIbnoxUFVGZjhTbVBla084aE5kNk1NVW9pQUctUWY2cDc3U1NmM1pIR0w?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:02:44+01:00",
+    "source": "reuters_via_google_news",
+    "title": "British royals gather for Princess Kate's annual carol service",
+    "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOTGkxcGdxSmUxZnp2b3hZMXN4THM2aHN4bTRZSF9BaGY3S0JONUtpaUxMa1dYQktBSzlJdWR4Y2Q3SnAtV0JLQWoxbkZncFVLcjRQVjV0dmo4eUtvRHVEbmlpUkxEUzR0STRuMXY4bkZhYWVFOTZQbGZleUlZYjZmTW1zZGRFOGNCN25GT0dNdnBnamxpUmNfdTU2LVlPUGFUWEpqZw?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T22:01:35+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Nasdaq, S&P 500 end higher with pause in tech selling, decline in oil",
+    "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPRzJiWG9BSUExTUhDVHpHZDVkR05DYmk1TEppdVV4X01yb0FFMDVZSkQ0ME9kUGduUzZZX0o3dF80RUZTWmhMUGJOMTlabWJFM1kzQk9NTm9QN1NJb3kwVld4M0RudXd1X3ZnaXRFWnVfRmh0MjlIdGNzSlREWnRJWEl1RjIwUi1MYVlBQ0dOaXlpX3YzbEJpcTBJNzBOX3BCSUNEbUEwY0NuM053UG1R?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:50:59+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Fed policymakers express concerns about inflation path",
+    "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOcHY2RnY4eTVjWUFrUjY5SlJCd1hXZGxnZTAwQnlHR0NiTlhNMHRkZUliT2p6V3ZCT3A1RlJZTVVYdm5tUXZGMkZ6WFNOSTh5cUZuNFFMM2xqRkxDVl83cXdpcG4yUDFWZzRaU1o4UXhhSTJhdjFPaGxIZU1uWlR2aHR2OHc3OHhENTZFLWxaM0NyUFJCVDlSeU8wYXN0VF9W?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:48:53+01:00",
+    "source": "reuters_via_google_news",
+    "title": "US House passes five-year farm bill, including food-aid provision backed by Democrats",
+    "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPNVh3NjR1VFl4bjZDZnNJdzRlc1pxZVpReC1fek4xdVdlMDh4dVJSNFNJeDd3bk4zQTYzYnlEWmRLU2xLRFBIVzREcDNCWEFYNC0zc083T3gtVjBKdFI1cEZGVllrOTZOMUdNWnJkaXIyMFlqeFZWRDQxdld4OWl1M1plamJZZFFOYVJjQ3Zja05pU0wxekxYSENDUzJTRS1ScjFvM0RwSHZ4M2FxZTZmNzgzOXpMS3p0bWVZ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:48:28+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Principal Financial's shares fall 8% as outage disrupts 401(k) access at major companies",
+    "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOLUVXbS1sZHBkdHYxdVR2blAzb0Rsb1Y0RTN2c2lnQ1VSUzdCRGE3d1NiOHAyQi1zS2g2UlJHTzNiYWV3Rkc4SjRFTFZXM25lVnMwR2lqQkJINDRCZHhSQTYyQ003aUdHcVZKR2pzejgwc0s5SzFNTmM4Zk1aVDJiZUk1dDRrSTZsb0V1emFRVVBNREpyZm1PQ3hKaHJlSDNFUFYzYVRFVXdaeFZjS1J0VmVIN094QWRGdU5qNFhn?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:37:45+01:00",
+    "source": "cnbc",
+    "title": "Government stock-trading ban tops voters’ priorities as corruption concerns grip U.S.: CNBC survey",
+    "link": "https://www.cnbc.com/2026/12/11/government-stock-trading-ban-cnbc-survey.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:35:17+01:00",
+    "source": "reuters_via_google_news",
+    "title": "US FDA approves Lilly's Foundayo pill for adults with type 2 diabetes",
+    "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOUmNJbEVDSW1mbDY2V0xsdEpIM2VHN0xJNC1jQzJmcGhvVXJuYmdYQWJPbGplWFljdVMxOVp6Q0lrNzFCRk9oTW5qa3lCT3FqZG1BQW8xVFRwbzFxRHRfcngzMzI1aEpXUzBuVkIxQllKN2RVcXE0d0V6X3JhUzVoMm9SdDNRbE44VVZyckh6c050bTU3N09tdC1GcGlHUjJ6b3hnTlRjclp2Nk01ZGdOeFZLWlhnNVFl?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:32:50+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Palestinian basketball player among 10 killed in Israeli strikes in Gaza",
+    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPejM5ZXEweEVCZTQtQXhlZ2o0ZmpjeUhSUlZWeGh6aGtjLVJKTldZeWdWZE9yTGE3T0lVOE54UC00WlkwbThzRFhyNENnb29kODFuT1NraXJUZzkyRGtxZGNTbHZlWmdhZ3djN1dmWkxKQ2pod0M0d0tuWUZoYVB1NndPck1nNlctQWpPcGtNU2hMLUZSNDE1NTE1Rmdnb0Mwb29lb0cxU1hwb2xjZWRwTXF0RkY0Y0J3LTVORw?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:26:08+01:00",
+    "source": "cnbc",
+    "title": "More inflation data, AI earnings next week as hopes of a year-end rally dim",
+    "link": "https://www.cnbc.com/2026/12/11/stock-market-next-week-outlook-for-dec-14-18-2026-.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:23:20+01:00",
+    "source": "cnbc",
+    "title": "U.S. naval blockade against Iran could trigger escalation as Tehran runs out of oil revenue",
+    "link": "https://www.cnbc.com/2026/12/11/iran-oil-trump-blockade-strait-hormuz.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:17:52+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Dell shares slide as Nscale financing woes put AI data center project on hold",
+    "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPc1JfM3hOS240T1BkQTdwYjktWFRTMHNRcXl5RjJzODBFRkpfejNhWTBmaERvcEwyX08tNUpNaHo2bThPa3BxQnpUWE5WZHY3bWpjNm5Qa3cxa213UGMzb082SXJudkFROXdXOXpXTGpKVzByRDc5ME5yTHp1RmZKejVqNjlmVndxTnp2eFM3ekNCTlp6M19EWGJ0NjBWeHpJdEp0Y2l4TjF6NUF6UWRXaXMzcTFYRGc?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:16:59+01:00",
+    "source": "theblock",
+    "title": "Fed’s Waller says ‘DeFi crypto bros’ can’t escape the need for trust",
+    "link": "https://www.theblock.co/news/defi/2026-12-11-feds-waller-says-defi-crypto-bros-cant-escape-the-need-for-trust-454916",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T21:06:33+01:00",
+    "source": "cnbc",
+    "title": "All-time high 200,000-point offer: Here are 5 ways to get $1,500+ in value from your Hilton credit card bonus and benefits",
+    "link": "https://www.cnbc.com/select/how-to-get-value-from-a-hilton-card/",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T20:52:02+01:00",
+    "source": "cnbc",
+    "title": "Fed's Goolsbee worries that inflation is 'getting worse'; Waller presses case for more hikes",
+    "link": "https://www.cnbc.com/2026/12/11/chicago-fed-president-goolsbee-worries-that-inflation-is-getting-worse.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T20:48:24+01:00",
+    "source": "cnbc",
+    "title": "Netflix outbids Amazon, Fox-Univision for U.S. rights to 2030 and 2034 World Cups",
+    "link": "https://www.cnbc.com/2026/12/11/netflix-outbids-amazon-fox-univision-for-us-rights-to-2030-2034-world-cups.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T20:29:53+01:00",
+    "source": "coindesk",
+    "title": "AI agents went mainstream in 2026, but their use of crypto was mostly limited to micropayments. That might not change in 2027",
+    "link": "https://www.coindesk.com/business/2026/12/11/ai-agents-went-mainstream-in-2026-but-their-use-of-crypto-was-mostly-limited-to-micropayments-that-might-not-change-in-2027",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T20:25:30+01:00",
+    "source": "cnbc",
+    "title": "U.S. hemp THC restrictions take effect after shoppers rush to stock up",
+    "link": "https://www.cnbc.com/2026/12/11/federal-hemp-thc-limits-take-effect.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T20:23:22+01:00",
+    "source": "cnbc",
+    "title": "Meta soars in a tough week for the market. What's going right there",
+    "link": "https://www.cnbc.com/investingclub/2026/12/11/meta-soars-in-a-tough-week-for-the-market-whats-going-right-there.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T20:21:19+01:00",
+    "source": "cnbc",
+    "title": "Value investing has a huge lead over growth stocks in 2026 market. Is there still time to make a shift?",
+    "link": "https://www.cnbc.com/2026/12/11/value-growth-stocks-investing.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T20:00:01+01:00",
+    "source": "cnbc",
+    "title": "OpenAI announces GPT-6.3 Astra after lukewarm reception to its previous model",
+    "link": "https://www.cnbc.com/2026/12/11/openai-announces-gpt-6point3-astra-its-latest-ai-model.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T20:00:00+01:00",
+    "source": "sec",
+    "title": "SEC Proposes Amendments to Reduce Burdens and Streamline Reporting of Securities Loans, Short Positions",
+    "link": "https://www.sec.gov/newsroom/press-releases/2026-131-sec-proposes-amendments-reduce-burdens-streamline-reporting-securities-loans-short-positions",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T19:39:21+01:00",
+    "source": "theblock",
+    "title": "Bitcoin would recover ‘pretty fast’ if hackers stole and dumped Satoshi’s coins, BitGo CEO says",
+    "link": "https://www.theblock.co/news/ecosystems/2026-12-11-bitgo-ceo-says-bitcoin-would-recover-pretty-fast-hackers-stole-dumped-satoshis-coins-454761",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T19:22:46+01:00",
+    "source": "cnbc",
+    "title": "Stocks making the biggest moves Friday: Broadcom, United Airlines, CoreWeave, Principal Financial & more",
+    "link": "https://www.cnbc.com/2026/12/11/stocks-moving-the-most-today-live-updates.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T19:22:05+01:00",
+    "source": "cnbc",
+    "title": "Cybersecurity stocks have been on a roll amid security fears. But investors are cautious about lofty valuations",
+    "link": "https://www.cnbc.com/2026/12/11/cybersecurity-stocks-post-quantum-valuation-risk.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T19:05:32+01:00",
+    "source": "cnbc",
+    "title": "Trump says Putin agreed to ‘Holiday Ceasefire’ in war on Ukraine",
+    "link": "https://www.cnbc.com/2026/12/11/trump-putin-russia-ceasefire-ukraine.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T18:51:22+01:00",
+    "source": "theblock",
+    "title": "Goldman Sachs drops plans for Bitcoin Premium Income ETF after NEOS acquisition",
+    "link": "https://www.theblock.co/news/markets/2026-12-11-goldman-sachs-drops-plans-bitcoin-premium-income-etf-after-neos-acquisition-454762",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T18:39:07+01:00",
+    "source": "sec",
+    "title": "SEC Seeks Candidates for Membership on the Investor Advisory Committee",
+    "link": "https://www.sec.gov/newsroom/press-releases/2026-130-sec-seeks-candidates-membership-investor-advisory-committee",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T18:00:11+01:00",
+    "source": "theblock",
+    "title": "Bitcoin miners face revenue squeeze as hashprice falls 63% below 2022 bear market lows",
+    "link": "https://www.theblock.co/news/ecosystems/2026-12-11-bitcoin-miners-face-revenue-squeeze-hashprice-falls-63-below-2022-bear-market-lows-454729",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T17:18:00+01:00",
+    "source": "sec",
+    "title": "SEC Appoints Steven D. Laughton to Second Term on PCAOB",
+    "link": "https://www.sec.gov/newsroom/press-releases/2026-129-sec-appoints-steven-d-laughton-second-term-pcaob",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T17:03:00+01:00",
+    "source": "coindesk",
+    "title": "Kraken owner Payward offered to buy FalconX for around $2 billion last year",
+    "link": "https://www.coindesk.com/business/2026/12/07/kraken-owner-payward-offered-to-buy-falconx-for-around-usd2-billion-last-year",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T17:00:00+01:00",
+    "source": "fed",
+    "title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
+    "link": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261211a.htm",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T16:54:34+01:00",
+    "source": "coindesk",
+    "title": "AI is solving the math that once seemed impossible. What does that mean for Bitcoin in 2027?",
+    "link": "https://www.coindesk.com/tech/2026/12/11/ai-is-solving-the-math-that-once-seemed-impossible-what-does-that-mean-for-bitcoin-in-2027",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T16:39:24+01:00",
+    "source": "theblock",
+    "title": "TD Cowen cuts year-end 2027 bitcoin forecast to $104,000, lowers crypto treasury stock targets after quantum selloff",
+    "link": "https://www.theblock.co/news/markets/2026-12-11-td-cowen-cuts-year-end-2027-bitcoin-forecast-to-104000-lowers-crypto-treasury-stock-targets-after-quantum-selloff-454733",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T16:24:33+01:00",
+    "source": "coindesk",
+    "title": "Onchain perps are bound for a 2027 boom — via Wall Street’s rails, and with liquidity risks included",
+    "link": "https://www.coindesk.com/business/2026/12/11/onchain-perps-are-bound-for-a-2027-boom-via-wall-street-s-rails-and-with-liquidity-risks-included",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T16:20:46+01:00",
+    "source": "sec",
+    "title": "SEC Publishes Staff Report on Capital-Raising Dynamics",
+    "link": "https://www.sec.gov/newsroom/press-releases/2026-128-sec-publishes-staff-report-capital-raising-dynamics",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T15:45:41+01:00",
+    "source": "coindesk",
+    "title": "Reports of bitcoin's death have always been greatly exaggerated",
+    "link": "https://www.coindesk.com/opinion/2026/12/11/reports-of-bitcoin-s-death-have-always-been-greatly-exaggerated",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T14:14:57+01:00",
+    "source": "theblock",
+    "title": "Ledger confirms flaw in older Bitcoin app versions, urges affected Taproot users to move funds today",
+    "link": "https://www.theblock.co/news/business/2026-12-11-ledger-confirms-flaw-in-older-bitcoin-app-versions-urges-affected-taproot-users-to-move-funds-today-454711",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T13:15:38+01:00",
+    "source": "coindesk",
+    "title": "Bitcoin trades at 33% below its long-term trend, other assets are faring worse",
+    "link": "https://www.coindesk.com/daybook-us/2026/12/11/bitcoin-trades-at-33-below-its-long-term-trend-other-assets-are-faring-worse",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T12:45:59+01:00",
+    "source": "theblock",
+    "title": "Three dormant Ethereum addresses wake up to move $133 million in ETH after more than 10 years",
+    "link": "https://www.theblock.co/news/markets/2026-12-11-three-dormant-ethereum-addresses-wake-up-to-move-133-million-in-eth-after-more-than-10-years-454704",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T12:02:33+01:00",
+    "source": "coindesk",
+    "title": "Bitcoin nears record losing streak as quantum computing, AI selloff weigh on crypto",
+    "link": "https://www.coindesk.com/markets/2026/12/11/bitcoin-nears-record-losing-streak-as-quantum-computing-ai-selloff-weigh-on-crypto",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T11:27:34+01:00",
+    "source": "coindesk",
+    "title": "Live updates: Bitcoin remains under pressure as interest rate and cryptography fears grow",
+    "link": "https://www.coindesk.com/markets/2026/12/11/live-news-oil-slides-4-as-bitcoin-trades-around-usd48-000",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T10:10:43+01:00",
+    "source": "theblock",
+    "title": "FDIC board approves final rule implementing GENIUS Act for payment stablecoins",
+    "link": "https://www.theblock.co/news/regulation/2026-12-11-fdic-board-approves-final-rule-genius-act-454693",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T10:01:13+01:00",
+    "source": "theblock",
+    "title": "Japanese conglomerate SBI’s stake in XRP treasury firm Evernorth plunges 57% in value",
+    "link": "https://www.theblock.co/news/business/2026-12-11-japans-sbi-paper-loss-evernorth-454689",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T07:52:49+01:00",
+    "source": "coindesk",
+    "title": "Zcash’s quantum-resistant payment upgrade goes live on official testnet",
+    "link": "https://www.coindesk.com/tech/2026/12/11/zcash-s-quantum-resistant-payment-upgrade-goes-live-on-official-testnet",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T07:42:11+01:00",
+    "source": "coindesk",
+    "title": "No one is immune: New Zealand central bank pulls website offline, citing vulnerabilities",
+    "link": "https://www.coindesk.com/tech/2026/12/11/no-one-is-immune-new-zealand-central-bank-pulls-website-offline-citing-vulnerabilities",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T07:06:46+01:00",
+    "source": "coindesk",
+    "title": "Goldman pulls the plug on its Bitcoin income ETF before it ever launches",
+    "link": "https://www.coindesk.com/markets/2026/12/11/goldman-pulls-the-plug-on-its-bitcoin-income-etf-before-it-ever-launches",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T07:00:20+01:00",
+    "source": "theblock",
+    "title": "Washington judge rules Coinbase staking is not a security, ends 3.5-year legal battle",
+    "link": "https://www.theblock.co/news/business/2026-12-11-washington-coinbase-staking-case-454684",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T06:50:37+01:00",
+    "source": "coindesk",
+    "title": "Bitcoin drops nearly 5% to $46,700 as AI fears hammer Asian tech stocks",
+    "link": "https://www.coindesk.com/markets/2026/12/11/bitcoin-drops-nearly-5-to-usd46-700-as-ai-fears-hammer-asian-tech-stocks",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T06:35:00+01:00",
+    "source": "theblock",
+    "title": "Bitcoin long liquidations near $10 billion in Q4, dormant BTC whale moves $28 million after 15 years, and more",
+    "link": "https://www.theblock.co/newsletters/the-daily/2026-12-11-bitcoin-long-liquidations-near-10-billion-in-q4-dormant-btc-whale-moves-28-million-after-15-years-and-more-454665",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T06:31:40+01:00",
+    "source": "coindesk",
+    "title": "Japan's SBI faces $100 million paper loss on XRP treasury firm Evernorth",
+    "link": "https://www.coindesk.com/markets/2026/12/11/japan-s-sbi-faces-usd100-million-paper-loss-on-xrp-treasury-firm-evernorth",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T06:09:14+01:00",
+    "source": "coindesk",
+    "title": "KuCoin calls EU sanctions plan confusing, says it was never heard",
+    "link": "https://www.coindesk.com/policy/2026/12/10/crypto-exchange-kucoin-hits-back-at-proposed-eu-russia-sanctions-slap",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T06:08:46+01:00",
+    "source": "coindesk",
+    "title": "Bitcoin users warned to move funds from older Ledger wallets after reports of stolen coins",
+    "link": "https://www.coindesk.com/tech/2026/12/11/bitcoin-users-warned-to-move-funds-from-older-ledger-wallets-after-reports-of-stolen-coins",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T04:06:42+01:00",
+    "source": "theblock",
+    "title": "Bitcoin developer issues ‘urgent security warning’ on older Ledger devices involving Taproot keys",
+    "link": "https://www.theblock.co/news/web3/2026-12-10-bitcoin-developer-security-warning-ledger-devices-454668",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T02:35:49+01:00",
+    "source": "cnbc",
+    "title": "Chinese AI models lose ground as U.S. rivals dominate on performance, overcome cost gap",
+    "link": "https://www.cnbc.com/2026/12/10/china-us-ai-race-costs.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-11T00:29:41+01:00",
+    "source": "coindesk",
+    "title": "Bessent's U.S. financial-stability council boosts AI, sees government itself as top threat",
+    "link": "https://www.coindesk.com/policy/2026/12/10/bessent-s-u-s-financial-stability-council-boosts-ai-sees-government-itself-as-top-threat",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-10T23:57:36+01:00",
+    "source": "cnbc",
+    "title": "U.S. consumer prices dip in November, but annual rate still 3.7%",
+    "link": "https://www.cnbc.com/2026/12/10/cpi-inflation-report-november-2026.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-10T22:12:47+01:00",
+    "source": "cnbc",
+    "title": "Prediction markets whiff on Time ‘Person of the Year’ after Dario Amodei revealed as winner",
+    "link": "https://www.cnbc.com/2026/12/10/time-person-year-dario-amodei-prediction-markets.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-10T21:40:56+01:00",
+    "source": "theblock",
+    "title": "Nestlé confirms data breach as hackers demand $80 million in bitcoin, monero",
+    "link": "https://www.theblock.co/news/business/2026-12-10-nestle-confirms-data-breach-hackers-demand-80-million-bitcoin-monero-454288",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-10T21:05:47+01:00",
+    "source": "coindesk",
+    "title": "Wave of U.S. rules coming for crypto, prediction markets in 2027, despite legislative gap",
+    "link": "https://www.coindesk.com/policy/2026/12/10/wave-of-u-s-rules-coming-for-crypto-prediction-markets-in-2027-despite-legislative-gap",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-10T20:55:57+01:00",
+    "source": "coindesk",
+    "title": "Crypto has more blockchains than it can pay for. 2027 might close more of them",
+    "link": "https://www.coindesk.com/tech/2026/12/10/crypto-has-more-blockchains-than-it-can-pay-for-2027-might-close-more-of-them",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-10T20:51:51+01:00",
+    "source": "cnbc",
+    "title": "U.S. budget deficit jumped in November, now up 28% from a year ago on debt financing burden",
+    "link": "https://www.cnbc.com/2026/12/10/us-budget-deficit-jumped-in-november-now-up-28percent-from-a-year-ago-on-debt-financing-burden.html",
+    "also_in": []
+   }
+  ]
+ },
+ "levels": {
+  "basis": "SMA, EMA et pivots : jours de Paris terminés (jour en cours exclu)",
+  "moving_averages": {
+   "last_close": {
+    "date": "2026-12-10",
+    "value": 46972.14
+   },
+   "sma50": 66417.85,
+   "sma200": 70198.42,
+   "ema21": 54783.96,
+   "ema55": 64011.92,
+   "days": 299
+  },
+  "pivots": {
+   "day": {
+    "period": "2026-12-10",
+    "P": 48185.32,
+    "R1": 49428.94,
+    "S1": 45728.51,
+    "high": 50642.12,
+    "low": 46941.69,
+    "close": 46972.14
+   },
+   "week": {
+    "period": "2026-11-30/2026-12-06",
+    "days": 7,
+    "P": 49380.42,
+    "R1": 57927.98,
+    "S1": 37260.85,
+    "high": 61500.0,
+    "low": 40832.87,
+    "close": 45808.4
+   }
+  },
+  "volume_profile_90d": {
+   "poc": 84136.27,
+   "lvn": {
+    "low": 54180.87,
+    "high": 57285.06,
+    "mid": 55732.97,
+    "volume_vs_median": 0.25
+   },
+   "lvn_zones": 2,
+   "range_low": 40832.87,
+   "range_high": 87395.67,
+   "bin_width": 310.42,
+   "hours": 2161
+  },
+  "extremes": {
+   "high_7d": 51100.24,
+   "low_7d": 40832.87,
+   "high_30d": 74556.01,
+   "low_30d": 40832.87
+  }
+ },
+ "levels_near": [
+  {
+   "value": 49428.94,
+   "kind": "pivot_day_R1",
+   "dist_pct": 5.6
+  },
+  {
+   "value": 49380.42,
+   "kind": "pivot_week_P",
+   "dist_pct": 5.5
+  },
+  {
+   "value": 48185.32,
+   "kind": "pivot_day_P",
+   "dist_pct": 2.94
+  },
+  {
+   "value": 45728.51,
+   "kind": "pivot_day_S1",
+   "dist_pct": -2.31
+  },
+  {
+   "value": 40832.87,
+   "kind": "low_7d/low_30d",
+   "dist_pct": -12.77
+  },
+  {
+   "value": 37260.85,
+   "kind": "pivot_week_S1",
+   "dist_pct": -20.4
+  }
+ ],
+ "levels_zones": {
+  "radius": 986,
+  "radius_pct": 2.11,
+  "atr14_1d": 3944,
+  "above": [
+   {
+    "lo": 48185,
+    "hi": 48185,
+    "mid": 48185,
+    "width_pct": 0.0,
+    "kinds": [
+     "pivot_day_P"
+    ],
+    "members": [
+     {
+      "value": 48185,
+      "kind": "pivot_day_P"
+     }
+    ],
+    "families": [
+     "pivots"
+    ],
+    "n_families": 1,
+    "side": "above",
+    "dist_pct": 2.94
+   },
+   {
+    "lo": 49380,
+    "hi": 50000,
+    "mid": 49690,
+    "width_pct": 1.32,
+    "kinds": [
+     "pivot_week_P",
+     "pivot_day_R1",
+     "round_50000"
+    ],
+    "members": [
+     {
+      "value": 49380,
+      "kind": "pivot_week_P"
+     },
+     {
+      "value": 49429,
+      "kind": "pivot_day_R1"
+     },
+     {
+      "value": 50000,
+      "kind": "round_50000"
+     }
+    ],
+    "families": [
+     "pivots",
+     "ronds"
+    ],
+    "n_families": 2,
+    "side": "above",
+    "dist_pct": 5.5
+   },
+   {
+    "lo": 51100,
+    "hi": 51100,
+    "mid": 51100,
+    "width_pct": 0.0,
+    "kinds": [
+     "high_7d"
+    ],
+    "members": [
+     {
+      "value": 51100,
+      "kind": "high_7d"
+     }
+    ],
+    "families": [
+     "extremes"
+    ],
+    "n_families": 1,
+    "side": "above",
+    "dist_pct": 9.17
+   }
+  ],
+  "below": [
+   {
+    "lo": 45000,
+    "hi": 45729,
+    "mid": 45364,
+    "width_pct": 1.56,
+    "kinds": [
+     "round_45000",
+     "pivot_day_S1"
+    ],
+    "members": [
+     {
+      "value": 45000,
+      "kind": "round_45000"
+     },
+     {
+      "value": 45729,
+      "kind": "pivot_day_S1"
+     }
+    ],
+    "families": [
+     "pivots",
+     "ronds"
+    ],
+    "n_families": 2,
+    "side": "below",
+    "dist_pct": -2.31
+   }
+  ],
+  "at_price": null,
+  "rule": "candidats à moins de 12 % du prix (moyennes, pivots jour et semaine, POC et LVN 90 j avec ses bornes, plus hauts et plus bas 7 j et 30 j, multiples de 5 000), triés par valeur ; un niveau rejoint la zone en cours si son écart au plus haut de la zone est au plus r = max(0,5 % du prix, 0,25 × ATR14 1 j), sinon il ouvre une zone ; au plus 4 zones de chaque côté, de la plus proche à la plus lointaine"
+ },
+ "rsi": {
+  "d": {
+   "value": 30.01,
+   "min_30d": 11.2,
+   "max_30d": 34.51
+  },
+  "h": {
+   "value": 48.07,
+   "min_24h": 30.04,
+   "max_24h": 49.42
+  }
+ },
+ "level_reads": {
+  "window": "jour de Paris ; niveaux gelés à window_start avec les seules données antérieures, plus les extrêmes cassés la veille (ex_*) ; un enregistrement par niveau, la cassure prime sur le rejet ; final = classement définitif ; previous = la veille ; règles v3",
+  "window_start": "2026-12-11T00:00:00+01:00",
+  "window_end": "2026-12-11T23:00:00+01:00",
+  "level_frozen_at": "2026-12-11T00:00:00+01:00",
+  "levels": [
+   {
+    "level": 40832.87,
+    "kinds": [
+     "low_7d",
+     "low_30d"
+    ]
+   },
+   {
+    "level": 45000.0,
+    "kinds": [
+     "round"
+    ]
+   },
+   {
+    "level": 50000.0,
+    "kinds": [
+     "round"
+    ]
+   },
+   {
+    "level": 53826.83,
+    "kinds": [
+     "high_7d"
+    ]
+   },
+   {
+    "level": 54180.87,
+    "kinds": [
+     "lvn_90d_low"
+    ]
+   },
+   {
+    "level": 57285.06,
+    "kinds": [
+     "lvn_90d_high"
+    ]
+   },
+   {
+    "level": 74811.45,
+    "kinds": [
+     "high_30d"
+    ]
+   },
+   {
+    "level": 84136.27,
+    "kinds": [
+     "poc_90d"
+    ]
+   }
+  ],
+  "tests": [],
+  "previous": {
+   "window_start": "2026-12-10T00:00:00+01:00",
+   "window_end": "2026-12-11T00:00:00+01:00",
+   "level_frozen_at": "2026-12-10T00:00:00+01:00",
+   "levels": [
+    {
+     "level": 40832.87,
+     "kinds": [
+      "low_7d",
+      "low_30d"
+     ]
+    },
+    {
+     "level": 50000.0,
+     "kinds": [
+      "round"
+     ]
+    },
+    {
+     "level": 54180.87,
+     "kinds": [
+      "lvn_90d_low"
+     ]
+    },
+    {
+     "level": 56353.8,
+     "kinds": [
+      "lvn_90d_high"
+     ]
+    },
+    {
+     "level": 59639.82,
+     "kinds": [
+      "high_7d"
+     ]
+    },
+    {
+     "level": 70344.31,
+     "kinds": [
+      "sma200"
+     ]
+    },
+    {
+     "level": 75442.01,
+     "kinds": [
+      "high_30d"
+     ]
+    },
+    {
+     "level": 84136.27,
+     "kinds": [
+      "poc_90d"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "level": 50000.0,
+     "kinds": [
+      "round"
+     ],
+     "side": "en dessous",
+     "level_frozen_at": "2026-12-10T00:00:00+01:00",
+     "first_touch_at": "2026-12-10T01:00:00+01:00",
+     "class": "sans participation",
+     "final": true,
+     "evidence": {
+      "first_contact_class": "sans participation",
+      "break_at": "2026-12-10T01:00:00+01:00",
+      "closes_beyond": 46,
+      "rvol": 1.192,
+      "cvd_btc": -595.0,
+      "oi_change_pct": null,
+      "price_now_vs_level_pct": -6.38
+     },
+     "weekend": false
+    }
+   ]
+  }
+ },
+ "positioning": {
+  "4h": {
+   "since": "2026-12-11T19:55:00+01:00",
+   "price_chg_pct": 0.07,
+   "oi_chg_pct": -0.46,
+   "cvd_btc": -68.5,
+   "funding_pct": 0.000977,
+   "quadrant": "indéterminé"
+  },
+  "24h": {
+   "since": "2026-12-10T23:55:00+01:00",
+   "price_chg_pct": -0.46,
+   "oi_chg_pct": -3.73,
+   "cvd_btc": -960.4,
+   "funding_pct": 0.001598,
+   "quadrant": "purge de longs"
+  }
+ },
+ "sentiment": {
+  "fear_greed": {
+   "today": {
+    "value": 5,
+    "label": "Extreme Fear",
+    "time": "2026-12-11T01:00:00+01:00"
+   },
+   "yesterday": {
+    "value": 5,
+    "label": "Extreme Fear",
+    "time": "2026-12-10T01:00:00+01:00"
+   }
+  }
+ },
+ "mining": {
+  "difficulty": 145088938867954.3,
+  "hashrate_ehs": 948.9,
+  "next_adjustment_pct": -7.26,
+  "next_adjustment_at": "2026-12-12T08:47:40+01:00",
+  "next_adjustment_height": 979776,
+  "remaining_blocks": 49,
+  "epoch_progress_pct": 97.57,
+  "previous_adjustment_pct": 7.61
+ },
+ "us_markets": {
+  "fetched_at": "2026-12-11T23:48:46+01:00",
+  "es": {
+   "symbol": "@SP.1",
+   "last": 7082.75,
+   "prev_close": 7053.0,
+   "chg_pct": 0.42,
+   "last_at": "2026-12-11T22:59:59+01:00",
+   "market_state": "CLOSED",
+   "source": "cache",
+   "cached_from": "cnbc"
+  },
+  "nq": {
+   "symbol": "@ND.1",
+   "last": 26348.5,
+   "prev_close": 26015.0,
+   "chg_pct": 1.28,
+   "last_at": "2026-12-11T22:59:59+01:00",
+   "market_state": "CLOSED",
+   "source": "cache",
+   "cached_from": "cnbc"
+  },
+  "vix": {
+   "symbol": ".VIX",
+   "last": 23.25,
+   "prev_close": 26.23,
+   "chg_pct": -11.36,
+   "last_at": "2026-12-11T22:15:01+01:00",
+   "market_state": "REGULAR",
+   "source": "cache",
+   "cached_from": "cnbc"
+  },
+  "dxy": {
+   "symbol": ".DXY",
+   "last": 105.493,
+   "prev_close": 105.67,
+   "chg_pct": -0.17,
+   "last_at": "2026-12-11T22:59:59+01:00",
+   "market_state": "REGULAR",
+   "source": "cache",
+   "cached_from": "cnbc"
+  },
+  "us10y": {
+   "symbol": "US10Y",
+   "last": 4.895,
+   "prev_close": 4.929,
+   "chg_pct": -0.69,
+   "last_at": "2026-12-11T23:05:00+01:00",
+   "chg_bp": -3.4,
+   "market_state": "REGULAR",
+   "source": "cache",
+   "cached_from": "cnbc"
+  }
+ },
+ "hourly_24h": [
+  {
+   "open_time_paris": "2026-12-10T23:00:00+01:00",
+   "open": 47358.46,
+   "high": 47467.56,
+   "low": 46941.69,
+   "close": 46972.14,
+   "volume_usdt": 43862378,
+   "taker_buy_usdt": 18680631,
+   "delta_btc": -138.798
+  },
+  {
+   "open_time_paris": "2026-12-11T00:00:00+01:00",
+   "open": 46972.13,
+   "high": 47268.26,
+   "low": 46693.0,
+   "close": 46920.25,
+   "volume_usdt": 56055352,
+   "taker_buy_usdt": 23886704,
+   "delta_btc": -176.7
+  },
+  {
+   "open_time_paris": "2026-12-11T01:00:00+01:00",
+   "open": 46921.02,
+   "high": 47409.08,
+   "low": 46742.06,
+   "close": 47352.51,
+   "volume_usdt": 70275419,
+   "taker_buy_usdt": 40042766,
+   "delta_btc": 208.844
+  },
+  {
+   "open_time_paris": "2026-12-11T02:00:00+01:00",
+   "open": 47352.51,
+   "high": 47441.16,
+   "low": 47005.3,
+   "close": 47252.37,
+   "volume_usdt": 48750244,
+   "taker_buy_usdt": 27654818,
+   "delta_btc": 138.619
+  },
+  {
+   "open_time_paris": "2026-12-11T03:00:00+01:00",
+   "open": 47252.36,
+   "high": 47264.18,
+   "low": 46751.73,
+   "close": 46755.6,
+   "volume_usdt": 43950161,
+   "taker_buy_usdt": 18656913,
+   "delta_btc": -141.117
+  },
+  {
+   "open_time_paris": "2026-12-11T04:00:00+01:00",
+   "open": 46755.61,
+   "high": 46856.52,
+   "low": 46397.13,
+   "close": 46646.38,
+   "volume_usdt": 63258799,
+   "taker_buy_usdt": 28774233,
+   "delta_btc": -122.646
+  },
+  {
+   "open_time_paris": "2026-12-11T05:00:00+01:00",
+   "open": 46646.38,
+   "high": 47022.33,
+   "low": 46601.82,
+   "close": 46692.68,
+   "volume_usdt": 33038421,
+   "taker_buy_usdt": 17374141,
+   "delta_btc": 36.342
+  },
+  {
+   "open_time_paris": "2026-12-11T06:00:00+01:00",
+   "open": 46692.69,
+   "high": 46845.16,
+   "low": 46581.63,
+   "close": 46614.82,
+   "volume_usdt": 28707224,
+   "taker_buy_usdt": 13823706,
+   "delta_btc": -22.683
+  },
+  {
+   "open_time_paris": "2026-12-11T07:00:00+01:00",
+   "open": 46614.83,
+   "high": 46956.5,
+   "low": 46481.37,
+   "close": 46849.13,
+   "volume_usdt": 32698114,
+   "taker_buy_usdt": 17976389,
+   "delta_btc": 69.508
+  },
+  {
+   "open_time_paris": "2026-12-11T08:00:00+01:00",
+   "open": 46849.14,
+   "high": 46940.0,
+   "low": 46211.53,
+   "close": 46304.68,
+   "volume_usdt": 69784672,
+   "taker_buy_usdt": 37217528,
+   "delta_btc": 100.117
+  },
+  {
+   "open_time_paris": "2026-12-11T09:00:00+01:00",
+   "open": 46304.67,
+   "high": 46876.85,
+   "low": 46266.47,
+   "close": 46515.2,
+   "volume_usdt": 50090118,
+   "taker_buy_usdt": 25719274,
+   "delta_btc": 29.243
+  },
+  {
+   "open_time_paris": "2026-12-11T10:00:00+01:00",
+   "open": 46515.19,
+   "high": 46894.37,
+   "low": 46392.52,
+   "close": 46865.01,
+   "volume_usdt": 31630327,
+   "taker_buy_usdt": 17621597,
+   "delta_btc": 77.563
+  },
+  {
+   "open_time_paris": "2026-12-11T11:00:00+01:00",
+   "open": 46865.0,
+   "high": 47091.32,
+   "low": 46700.0,
+   "close": 46843.1,
+   "volume_usdt": 42615212,
+   "taker_buy_usdt": 21990720,
+   "delta_btc": 28.872
+  },
+  {
+   "open_time_paris": "2026-12-11T12:00:00+01:00",
+   "open": 46843.1,
+   "high": 47141.31,
+   "low": 46787.0,
+   "close": 46946.51,
+   "volume_usdt": 52569487,
+   "taker_buy_usdt": 21907359,
+   "delta_btc": -186.879
+  },
+  {
+   "open_time_paris": "2026-12-11T13:00:00+01:00",
+   "open": 46946.51,
+   "high": 46962.75,
+   "low": 46641.84,
+   "close": 46755.92,
+   "volume_usdt": 41723138,
+   "taker_buy_usdt": 15346084,
+   "delta_btc": -235.696
+  },
+  {
+   "open_time_paris": "2026-12-11T14:00:00+01:00",
+   "open": 46755.92,
+   "high": 46880.02,
+   "low": 46548.84,
+   "close": 46583.18,
+   "volume_usdt": 44064307,
+   "taker_buy_usdt": 18613573,
+   "delta_btc": -146.486
+  },
+  {
+   "open_time_paris": "2026-12-11T15:00:00+01:00",
+   "open": 46583.19,
+   "high": 46705.88,
+   "low": 45683.12,
+   "close": 45721.52,
+   "volume_usdt": 120948189,
+   "taker_buy_usdt": 53765822,
+   "delta_btc": -290.97
+  },
+  {
+   "open_time_paris": "2026-12-11T16:00:00+01:00",
+   "open": 45721.52,
+   "high": 47012.58,
+   "low": 45649.23,
+   "close": 46707.93,
+   "volume_usdt": 172910306,
+   "taker_buy_usdt": 86093000,
+   "delta_btc": -17.321
+  },
+  {
+   "open_time_paris": "2026-12-11T17:00:00+01:00",
+   "open": 46707.93,
+   "high": 46958.31,
+   "low": 46427.5,
+   "close": 46743.4,
+   "volume_usdt": 69990218,
+   "taker_buy_usdt": 28662882,
+   "delta_btc": -271.343
+  },
+  {
+   "open_time_paris": "2026-12-11T18:00:00+01:00",
+   "open": 46743.39,
+   "high": 47066.84,
+   "low": 46685.24,
+   "close": 46988.05,
+   "volume_usdt": 65337438,
+   "taker_buy_usdt": 33598331,
+   "delta_btc": 39.173
+  },
+  {
+   "open_time_paris": "2026-12-11T19:00:00+01:00",
+   "open": 46988.09,
+   "high": 47053.64,
+   "low": 46731.28,
+   "close": 46811.36,
+   "volume_usdt": 28851882,
+   "taker_buy_usdt": 14680458,
+   "delta_btc": 10.896
+  },
+  {
+   "open_time_paris": "2026-12-11T20:00:00+01:00",
+   "open": 46811.36,
+   "high": 46905.21,
+   "low": 46577.0,
+   "close": 46649.71,
+   "volume_usdt": 25844403,
+   "taker_buy_usdt": 11830192,
+   "delta_btc": -46.917
+  },
+  {
+   "open_time_paris": "2026-12-11T21:00:00+01:00",
+   "open": 46649.71,
+   "high": 46686.97,
+   "low": 46466.37,
+   "close": 46523.07,
+   "volume_usdt": 36672393,
+   "taker_buy_usdt": 15342046,
+   "delta_btc": -128.697
+  },
+  {
+   "open_time_paris": "2026-12-11T22:00:00+01:00",
+   "open": 46523.06,
+   "high": 46820.31,
+   "low": 46407.29,
+   "close": 46733.65,
+   "volume_usdt": 22622463,
+   "taker_buy_usdt": 12716468,
+   "delta_btc": 60.16
+  }
+ ],
+ "chart_7d": {
+  "start_ms": 1796421600000,
+  "step_ms": 3600000,
+  "close": [
+   46019,
+   45500,
+   44009,
+   43370,
+   44018,
+   44132,
+   44569,
+   44308,
+   44961,
+   44839,
+   45196,
+   44348,
+   44122,
+   43470,
+   41328,
+   42256,
+   42951,
+   42266,
+   43361,
+   44411,
+   43581,
+   43206,
+   43230,
+   43668,
+   42900,
+   43079,
+   43122,
+   43533,
+   43745,
+   44147,
+   44038,
+   43977,
+   43629,
+   44013,
+   43967,
+   44623,
+   44957,
+   44984,
+   46494,
+   46057,
+   45991,
+   46417,
+   46690,
+   46458,
+   46072,
+   46690,
+   46786,
+   46526,
+   45808,
+   46429,
+   46202,
+   46600,
+   47248,
+   47202,
+   47517,
+   47834,
+   48118,
+   47879,
+   48578,
+   48092,
+   47611,
+   47599,
+   46883,
+   46619,
+   46528,
+   47614,
+   47466,
+   47317,
+   47470,
+   47653,
+   47672,
+   47688,
+   47696,
+   47428,
+   46957,
+   46883,
+   46831,
+   47061,
+   47312,
+   47556,
+   47606,
+   47614,
+   47803,
+   47528,
+   47569,
+   47875,
+   47632,
+   47633,
+   46694,
+   46372,
+   46286,
+   46924,
+   47630,
+   47684,
+   47505,
+   47448,
+   47564,
+   47328,
+   47371,
+   47725,
+   47035,
+   47441,
+   47558,
+   47567,
+   47619,
+   48268,
+   48534,
+   48181,
+   48575,
+   48583,
+   49620,
+   49610,
+   50576,
+   50578,
+   50687,
+   50795,
+   50919,
+   49917,
+   50154,
+   50014,
+   50367,
+   50433,
+   49729,
+   48864,
+   48930,
+   48896,
+   48816,
+   48662,
+   48840,
+   48477,
+   47625,
+   47786,
+   47918,
+   48240,
+   48242,
+   48150,
+   47881,
+   47240,
+   47586,
+   47506,
+   47431,
+   47495,
+   47337,
+   47358,
+   46972,
+   46920,
+   47353,
+   47252,
+   46756,
+   46646,
+   46693,
+   46615,
+   46849,
+   46305,
+   46515,
+   46865,
+   46843,
+   46947,
+   46756,
+   46583,
+   45722,
+   46708,
+   46743,
+   46988,
+   46811,
+   46650,
+   46523,
+   46734
+  ],
+  "days": [
+   {
+    "date": "2026-12-04",
+    "hi": 48779,
+    "lo": 44800
+   },
+   {
+    "date": "2026-12-05",
+    "hi": 46148,
+    "lo": 40833
+   },
+   {
+    "date": "2026-12-06",
+    "hi": 47314,
+    "lo": 42540
+   },
+   {
+    "date": "2026-12-07",
+    "hi": 48767,
+    "lo": 45777
+   },
+   {
+    "date": "2026-12-08",
+    "hi": 48168,
+    "lo": 46191
+   },
+   {
+    "date": "2026-12-09",
+    "hi": 51100,
+    "lo": 46831
+   },
+   {
+    "date": "2026-12-10",
+    "hi": 50642,
+    "lo": 46942
+   },
+   {
+    "date": "2026-12-11",
+    "hi": 47441,
+    "lo": 45649
+   }
+  ]
+ },
+ "errors": []
+}
