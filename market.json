@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-12-12T07:06:21+01:00",
+ "snapshot_at": "2026-12-12T07:16:31+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -32,13 +32,13 @@
   "volume_read.profile_text": "texte brut : en-tête « Profil 24 h (spot) · prix k$ · vol. M$ » et « ▲▼ imbalance · VAL→VAH : 70 % du volume » (40 caractères au plus), puis le profil 24 h, une ligne par pas de 250 $, prix décroissants ; partie fixe de 44 caractères (largeur d'écran d'un iPhone en portrait, comme liquidity.ladder_text) : « <bas de la ligne en k$, 2 décimales, virgule (59,25)> <barre><M$ sur 4> <▲/▼><imbalance>% sur 4 », barre de 29 cellules pour la ligne POC (44 − prix 5 − 10), en huitièmes, colonnes alignées ; puis, après une espace et au-delà des 44 caractères (défilement horizontal), les repères séparés par une espace : ◀ POC, VAH (ligne du bord haut), VAL (ligne du bord bas), creux (la flèche ◀ n'est jamais retirée) ; ligne « ━━ prix <prix entier> $ · <HH:MM du snapshot, Paris> ━━… » complétée par des ━ jusqu'à 44 caractères, juste au-dessus de la ligne qui contient le prix s'il est dans sa moitié haute, juste en dessous sinon ; révisé le 28/11/2026 (k$, ligne du prix à la place de ◆, puis largeur d'écran 44, barre de 29)",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 47511.36,
- "price_hl": 47511.0,
- "hl_vs_binance_pct": -0.001,
+ "price": 47522.41,
+ "price_hl": 47516.0,
+ "hl_vs_binance_pct": -0.013,
  "change_pct": {
-  "24h": 2.02,
-  "7d": 6.74,
-  "30d": -35.46
+  "24h": 2.01,
+  "7d": 6.21,
+  "30d": -35.5
  },
  "high_24h": 47743.37,
  "low_24h": 45649.23,
@@ -52,25 +52,25 @@
   },
   "current_hour": {
    "start": "2026-12-12T07:00:00+01:00",
-   "elapsed_min": 6,
-   "volume_usdt": 2921948,
+   "elapsed_min": 17,
+   "volume_usdt": 6181211,
    "avg20_same_hour_usdt": 76180719,
-   "rvol": 0.038,
-   "rvol_prorata": 0.362,
+   "rvol": 0.081,
+   "rvol_prorata": 0.295,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": -914.0,
    "yesterday_date": "2026-12-11",
-   "today": -642.4,
+   "today": -668.9,
    "today_since": "2026-12-12T00:00:00+01:00",
    "today_hours": 8
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 1249012403,
-  "perp_usdt": 10833059456,
-  "perp_spot_ratio": 8.673
+  "spot_usdt": 1243379542,
+  "perp_usdt": 10771288548,
+  "perp_spot_ratio": 8.663
  },
  "volume_read": {
   "hourly": [
@@ -728,24 +728,24 @@
     "min": 6.344,
     "max": 11.842,
     "n": 14,
-    "current": 8.673,
-    "current_vs_median": 0.933
+    "current": 8.663,
+    "current_vs_median": 0.931
    },
    "hl_share": {
     "median": 0.2396,
     "min": 0.1889,
     "max": 0.3844,
     "n": 14,
-    "current": 0.2332,
-    "current_vs_median": 0.973
+    "current": 0.2348,
+    "current_vs_median": 0.98
    },
    "spot_usdt": {
     "median": 1500257774,
     "min": 553916838,
     "max": 6755075727,
     "n": 14,
-    "current": 1249012403,
-    "current_vs_median": 0.833
+    "current": 1243379542,
+    "current_vs_median": 0.829
    }
   },
   "profile": {
@@ -1160,21 +1160,21 @@
   },
   "current_hour_reliable": false,
   "timeline_text": "Volume 24 h (spot) vs normale de l'heure\n▕ normale · RVOL · ▲▼ imbalance · prix\n── Asie 11/12 ──\n07h ██▉    ▕                 0,37 ▲10% +0,5%\n08h █████▉ ▕                 0,73 ▲ 7% −1,2%\n── Europe 11/12 ──\n09h ████▏  ▕                 0,51 ▲ 3% +0,5%\n10h ██▍    ▕                 0,29 ▲11% +0,8%\n11h ███    ▕                 0,38 ▲ 3% −0,1%\n12h █████  ▕                 0,62 ▼17% +0,2%\n13h ██▍    ▕                 0,30 ▼26% −0,4%\n14h ██▋    ▕                 0,33 ▼16% −0,4%\n── US 11/12 ──\n15h ██████▋▕                 0,83 ▼11% −1,9%\n16h ███████▊████▏            1,52   0% +2,2%\n17h ███████▏                 0,88 ▼18% +0,1%\n18h ███████▏                 0,89 ▲ 3% +0,5%\n19h ██▊    ▕                 0,35 ▲ 2% −0,4%\n20h ██▉    ▕                 0,36 ▼ 8% −0,3%\n21h ███▌   ▕                 0,44 ▼16% −0,3%\n── Nuit 11/12 ──\n22h ██▌    ▕                 0,32 ▲12% +0,5%\n23h █████▉ ▕                 0,73 ▲ 7% +0,1%\n00h ████▍  ▕                 0,55 ▼ 7% +0,4%\n── Asie 12/12 ──\n01h █████▉ ▕                 0,74 ▲ 6% +0,5%\n02h █████  ▕                 0,62 ▲ 3% +0,6%\n03h ██▋    ▕                 0,34 ▼13% −0,1%\n04h ███▉   ▕                 0,49 ▼32% +0,1%\n05h █████▉ ▕                 0,74 ▼21% +0,2%\n06h ███▊   ▕                 0,47 ▼22% −0,2%",
-  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n47,50 ███████▎                       95 ▼18%\n━━ prix 47 511 $ · 07:06 ━━━━━━━━━━━━━━━━━━━\n47,25 ██████▊                        89 ▼12%\n47,00 ███████▏                       94 ▼ 1% VAH\n46,75 █████████████████████████████ 381 ▼ 4% ◀ POC\n46,50 ███████████████████████▋      310 ▼ 4%\n46,25 ██████████▏                   133 ▼ 2% VAL\n46,00 █████                          65 ▼ 5%\n45,75 ████▋                          61 ▼ 6%\n45,50 █▋                             21 ▼ 4%"
+  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n47,50 ███████▎                       95 ▼18%\n━━ prix 47 522 $ · 07:16 ━━━━━━━━━━━━━━━━━━━\n47,25 ██████▊                        89 ▼12%\n47,00 ███████▏                       94 ▼ 1% VAH\n46,75 █████████████████████████████ 381 ▼ 4% ◀ POC\n46,50 ███████████████████████▋      310 ▼ 4%\n46,25 ██████████▏                   133 ▼ 2% VAL\n46,00 █████                          65 ▼ 5%\n45,75 ████▋                          61 ▼ 6%\n45,50 █▋                             21 ▼ 4%"
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 107657.708,
-   "open_interest_usd": 5113310499,
-   "open_interest_change_24h_btc": -4138.732,
-   "open_interest_change_24h_pct": -3.7,
-   "open_interest_24h_ago_at": "2026-12-11T07:05:00+01:00",
-   "open_interest_change_1h_btc": -315.173,
-   "open_interest_change_1h_pct": -0.292,
-   "open_interest_1h_ago_at": "2026-12-12T06:05:00+01:00",
+   "open_interest_btc": 107635.243,
+   "open_interest_usd": 5113567052,
+   "open_interest_change_24h_btc": -3976.038,
+   "open_interest_change_24h_pct": -3.56,
+   "open_interest_24h_ago_at": "2026-12-11T07:15:00+01:00",
+   "open_interest_change_1h_btc": -442.219,
+   "open_interest_change_1h_pct": -0.409,
+   "open_interest_1h_ago_at": "2026-12-12T06:15:00+01:00",
    "funding": {
-    "current_pct": 0.000349,
-    "current_annualized_pct": 0.38,
+    "current_pct": 0.001278,
+    "current_annualized_pct": 1.4,
     "next_funding_at": "2026-12-12T09:00:00+01:00",
     "interval_h": 8,
     "previous": [
@@ -1214,18 +1214,18 @@
    }
   },
   "hyperliquid": {
-   "oracle": 47519.0,
-   "open_interest_btc": 45448.523,
-   "open_interest_usd": 2159304774,
+   "oracle": 47527.9,
+   "open_interest_btc": 45461.638,
+   "open_interest_usd": 2160155202,
    "funding_hourly_pct": 0.00125,
    "funding_annualized_pct": 10.95,
-   "volume_24h_usd": 2526699107,
-   "premium_vs_binance_pct": -0.001
+   "volume_24h_usd": 2529123688,
+   "premium_vs_binance_pct": -0.013
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-12-12T07:06:21+01:00",
+  "fetched_at": "2026-12-12T07:16:31+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -1244,14 +1244,14 @@
    "BTCUSD_PERP.4"
   ],
   "1h": {
-   "long_usd": 117617,
-   "short_usd": 15948,
-   "since": "2026-12-12T06:07:00+01:00"
+   "long_usd": 22953,
+   "short_usd": 2614,
+   "since": "2026-12-12T06:17:00+01:00"
   },
   "24h": {
-   "long_usd": 29946748,
-   "short_usd": 30284793,
-   "since": "2026-12-11T07:07:00+01:00"
+   "long_usd": 29480153,
+   "short_usd": 30283162,
+   "since": "2026-12-11T07:17:00+01:00"
   },
   "last_liquidation_at": "2026-12-12T07:01:00+01:00"
  },
@@ -2820,8 +2820,8 @@
   ]
  },
  "market_context": {
-  "fetched_at": "2026-12-12T06:42:18+01:00",
-  "price_eur": 44101.76,
+  "fetched_at": "2026-12-12T07:12:20+01:00",
+  "price_eur": 44081.63,
   "price_eur_source": "binance BTCEUR",
   "eurusd_ecb": {
    "rate": 1.082,
@@ -2831,25 +2831,25 @@
   "ath": {
    "usd": 126080.0,
    "date": "2025-10-06T12:57:42+02:00",
-   "price_ref_usd": 47524.0,
-   "dist_pct": -62.31,
+   "price_ref_usd": 47464.0,
+   "dist_pct": -62.35,
    "source": "coingecko"
   },
   "global": {
    "btc_dominance_pct": 54.29,
-   "total_market_cap_usd": 1756058123992,
-   "total_market_cap_change_24h_pct": -1.64,
-   "updated_at": "2026-12-12T06:34:18+01:00",
+   "total_market_cap_usd": 1757370067202,
+   "total_market_cap_change_24h_pct": -1.47,
+   "updated_at": "2026-12-12T07:04:23+01:00",
    "source": "coingecko"
   },
   "open_interest": {
    "source": "coinalyze",
-   "total_usd": 11558287234,
+   "total_usd": 11539826729,
    "by_market_usd": {
-    "Binance": 5831920711,
-    "Bybit": 3623473533,
-    "Huobi": 64256308,
-    "OKX": 2038636682
+    "Binance": 5810881835,
+    "Bybit": 3625326911,
+    "Huobi": 64365941,
+    "OKX": 2039252042
    },
    "symbols": [
     "BTCUSDT_PERP.A",
@@ -2861,15 +2861,15 @@
     "BTCUSDT_PERP.4",
     "BTCUSD_PERP.4"
    ],
-   "updated_at": "2026-12-12T06:42:19+01:00"
+   "updated_at": "2026-12-12T07:12:21+01:00"
   }
  },
  "news_candidates": {
-  "fetched_at": "2026-12-12T06:42:18+01:00",
+  "fetched_at": "2026-12-12T07:12:20+01:00",
   "window_h": 36,
   "count": 80,
   "per_source": {
-   "coindesk": 20,
+   "coindesk": 19,
    "theblock": 16,
    "fed": 1,
    "sec": 4,
@@ -2885,6 +2885,22 @@
   },
   "items": [
    {
+    "published_at": "2026-12-12T06:40:44+01:00",
+    "source": "reuters_via_google_news",
+    "title": "US Senate passes funding bill that also gives Trump control over Copyright Office",
+    "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOUjFyaTR1aE51WjMzc2lvVU5FUGt5dmRadTVsSVMxM2RLeDk3d1NLTUtqY3BoblNmLW4yQ3VVckZtUFJzdkpDYWlQeGJkaEFkWEVwVVNkSHlVWHJkSHJKb0hmeHlfTGI2Q2RERkVTVUlUSXpTUnJrMk9vZkRfZjM3alAxLWUtSmhaRFNzYk1ZSGlfU2V5Z1VEdEYxLU9OM042aGZ1b3k5dmZkMnZ3WnJOVTY4eEFyY1ltdGhtYXNHTWlsUGdiYWJWdEpucmc?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-12T06:40:27+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Harry and Meghan among millions whose passport data may have been breached",
+    "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPekRURHRIaVBHMjJ6blBKNGQ1Vms4X3gxWVQxZnR0aHNyZmVJbndvSVlnRzd5SzZLOWI2MzlyRWlnZWUxRTV3U1FXWURZa3J0dEdsdkVyWnQ2RnBOaW5YNHhJbWdjLVVVRTBQNE5qZnBSOUUtcjFhSmYtSDljS3dRZXJDNnFLNFY0VWVBVzZ3Y2EwejZCMXdkQ3pHWktNZC1jWUxpTjE3UERJNlA3dEJ3ZjNtdjJlc0RsUXNvbzVYc0hvU3Byb3RBaGt0ZFZtUQ?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
     "published_at": "2026-12-12T06:40:00+01:00",
     "source": "theblock",
     "title": "Ledger confirms Bitcoin app flaw, BitGo CEO on a Satoshi coin dump, and more",
@@ -2892,10 +2908,34 @@
     "also_in": []
    },
    {
+    "published_at": "2026-12-12T06:31:26+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Gunman bearing a swastika kills 1 at Milwaukee mosque, is then shot dead",
+    "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPUzM2cDdDNi1meWFYbUV2ZzRtNEdTQndrLVIxbkVGY051a0NGNzI5ZmFsd1ZRSTB3YVF5dDhTSmFQeVo3d09uM01GalU0Zjh3cDY3bThQRFF1d0xzcnZCYlh2LVN1c2xyTnJsM2E3NHZGUHFrbnZRUEkwNHFKWVFqUndwVnNOLVVudlMzT1ZhdFl5NkR2YkRUanpYdnRkRnVJTEhBekVVdw?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
     "published_at": "2026-12-12T05:23:54+01:00",
     "source": "reuters_via_google_news",
     "title": "Joshua outpoints Fury to win underwhelming heavyweight 'Battle of Britain'",
     "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNZWkxU1lrZFJycThlMUMycHRob001dTY5UGRoV19HZy1pZ0lfdU1YQkhWMTlxcUJlZnR4SVRySlRRNUpiY2NuenBxeG16UjUtYnRRSXd6RzZMa3FDMHZrVFZTdWhjVE1XNV9xaTVLbmdfUnlaY2hrTnVhV0p4NlNSR1dxSXlpS2VmZk1jTzBpdFg2djdRYmc?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-12T05:04:24+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Anthropic to join ​tech heavyweights in Nasdaq 100 on December 21",
+    "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNd05pdGF0ajNBM1RackVyYnR1cHFGSDZTaGRfdlBqWjQ1NGtVSWlYWlcwanpHY2xVYm1IRTVuNnFXb2EwbGlPdmtWeEVMbkp6SFF4UXE5QVd2NV9BSXBWSnl6b3pyOTZCMEJjOGRhUFdpREZtSW16bWt5WlV1a2NRODRyWTBmaGRVc05IRmcxYkpqTmFBUzRkbHpGRkRTT2JIU1NaT3RteFNqUHBEUlBNbGY4UGhkbDVLX3V6NV9R?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-12T04:58:17+01:00",
+    "source": "reuters_via_google_news",
+    "title": "US Senate passes bill to avert government shutdown, sending it to Trump",
+    "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPVk4yNTRGY0Nxdjc3SWxaLUx2RDNqZGZoTERYZEpoN2k1TjRWd1daZ3YwS3lGdWtFVjdva2I0TVVSUThqN0hWUmQzYnkzblRfVENtZVVjMjVZc2UwQnBRcndEUWtEX1hoTVlXcy11SGpJSFo0TGpyWnVCcVh2UnFrSERjV3V4dzdVVGZIbnoxUFVGZjhTbVBla084aE5kNk1NVW9pQUctUWY2cDc3U1NmM1pIR0w?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -2908,26 +2948,10 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-12T03:42:52+01:00",
-    "source": "reuters_via_google_news",
-    "title": "US Senate passes bill to avert government shutdown, sending it to Trump",
-    "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPVk4yNTRGY0Nxdjc3SWxaLUx2RDNqZGZoTERYZEpoN2k1TjRWd1daZ3YwS3lGdWtFVjdva2I0TVVSUThqN0hWUmQzYnkzblRfVENtZVVjMjVZc2UwQnBRcndEUWtEX1hoTVlXcy11SGpJSFo0TGpyWnVCcVh2UnFrSERjV3V4dzdVVGZIbnoxUFVGZjhTbVBla084aE5kNk1NVW9pQUctUWY2cDc3U1NmM1pIR0w?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-12T03:36:32+01:00",
     "source": "reuters_via_google_news",
     "title": "US judge blocks Trump rule ending housing aid for mixed immigration status families",
     "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOX1JLemhVanpSb1dnZ1pIdHVPbDV4QWVLS3JlcC1fVWV5N3J5VVdaSWV3Q0ZZX0JtTHVrbjk3eU8yZUstcnRtV0RmZFh6RVhuNWlHOF9oSDU1a2oyN0c5QmU1cnlWb1BWMUYwUnNjWG1nQXRhbjgzRFU0bTZxdlNvbWhMUHhvSXRYRzBzcjVvLUpybjFNaHJYemJueTRTRWJuRHA0SDZtbldKMnpRaGdrR0N4RmZWUEw2RVgzV3lR?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-12T03:32:08+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Gunman bearing a swastika kills 1 at Milwaukee mosque, is then shot dead",
-    "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPUzM2cDdDNi1meWFYbUV2ZzRtNEdTQndrLVIxbkVGY051a0NGNzI5ZmFsd1ZRSTB3YVF5dDhTSmFQeVo3d09uM01GalU0Zjh3cDY3bThQRFF1d0xzcnZCYlh2LVN1c2xyTnJsM2E3NHZGUHFrbnZRUEkwNHFKWVFqUndwVnNOLVVudlMzT1ZhdFl5NkR2YkRUanpYdnRkRnVJTEhBekVVdw?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3040,14 +3064,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-12T00:28:50+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Harry and Meghan among millions whose passport data may have been breached",
-    "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPekRURHRIaVBHMjJ6blBKNGQ1Vms4X3gxWVQxZnR0aHNyZmVJbndvSVlnRzd5SzZLOWI2MzlyRWlnZWUxRTV3U1FXWURZa3J0dEdsdkVyWnQ2RnBOaW5YNHhJbWdjLVVVRTBQNE5qZnBSOUUtcjFhSmYtSDljS3dRZXJDNnFLNFY0VWVBVzZ3Y2EwejZCMXdkQ3pHWktNZC1jWUxpTjE3UERJNlA3dEJ3ZjNtdjJlc0RsUXNvbzVYc0hvU3Byb3RBaGt0ZFZtUQ?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-12T00:28:08+01:00",
     "source": "reuters_via_google_news",
     "title": "Trump’s DOJ clears path to exclude migrants without legal status from US census",
@@ -3060,22 +3076,6 @@
     "source": "reuters_via_google_news",
     "title": "US FDA approves Lilly's Foundayo pill for adults with type 2 diabetes",
     "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOUmNJbEVDSW1mbDY2V0xsdEpIM2VHN0xJNC1jQzJmcGhvVXJuYmdYQWJPbGplWFljdVMxOVp6Q0lrNzFCRk9oTW5qa3lCT3FqZG1BQW8xVFRwbzFxRHRfcngzMzI1aEpXUzBuVkIxQllKN2RVcXE0d0V6X3JhUzVoMm9SdDNRbE44VVZyckh6c050bTU3N09tdC1GcGlHUjJ6b3hnTlRjclp2Nk01ZGdOeFZLWlhnNVFl?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-11T23:42:04+01:00",
-    "source": "reuters_via_google_news",
-    "title": "US court blocks punishment of Senator Mark Kelly over troop remarks",
-    "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQREhGdnFxQXBnWngyaGFrR0Q4Rkp5ZU00TFZYTHpUSDlHbVZ5MGtPV0x6NjgzSzJFV0VSRU9ZU3duV2JtcENKU0VzRHFxRE4tZHFrVjdQTTNVUHhkSG82NzcxeEVFZFZ6dHpqT0tOb3cxTHhqQmdteGJEX0VDSDVNRjNmOEhTU01SZVlBNG9uczNwb0ppYTNmUjFEbjUydjl2bnJUeTRZVlJQUQ?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-11T23:41:27+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Venezuela clears IDB arrears with US Treasury bridge loan",
-    "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNeGFQbGJUT0t5LXduWnpsMnRfX2YtakZLYzM3enZOWFFmbFpfMWlfaFJudjhzbHNUSUJTUERoSGZBZm5sNFFPdm1weEg4bThHNndvNFdBM2k3d2xvNXpJMUN6TTZrRWhYcnVpVjcybE1ROUNKYXJ0a2lVSm40a29nX3B4b0hadXlZSlRLdFFXMEVYcll1aHJWbU1wZGJjNHpIWVp5djlrdEQyYnNwYnM0?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3525,32 +3525,32 @@
   {
    "value": 51100.24,
    "kind": "high_7d",
-   "dist_pct": 7.55
+   "dist_pct": 7.53
   },
   {
    "value": 49380.42,
    "kind": "pivot_week_P",
-   "dist_pct": 3.93
+   "dist_pct": 3.91
   },
   {
    "value": 47596.68,
    "kind": "pivot_day_R1",
-   "dist_pct": 0.18
+   "dist_pct": 0.16
   },
   {
    "value": 46622.96,
    "kind": "pivot_day_P",
-   "dist_pct": -1.87
+   "dist_pct": -1.89
   },
   {
    "value": 45804.75,
    "kind": "pivot_day_S1",
-   "dist_pct": -3.59
+   "dist_pct": -3.61
   },
   {
    "value": 40832.87,
    "kind": "low_7d/low_30d",
-   "dist_pct": -14.06
+   "dist_pct": -14.08
   }
  ],
  "levels_zones": {
@@ -3577,7 +3577,7 @@
     ],
     "n_families": 1,
     "side": "above",
-    "dist_pct": 0.18
+    "dist_pct": 0.16
    },
    {
     "lo": 49380,
@@ -3604,7 +3604,7 @@
     ],
     "n_families": 2,
     "side": "above",
-    "dist_pct": 3.93
+    "dist_pct": 3.91
    },
    {
     "lo": 51100,
@@ -3625,7 +3625,7 @@
     ],
     "n_families": 1,
     "side": "above",
-    "dist_pct": 7.55
+    "dist_pct": 7.53
    }
   ],
   "below": [
@@ -3659,7 +3659,7 @@
     ],
     "n_families": 2,
     "side": "below",
-    "dist_pct": -1.87
+    "dist_pct": -1.89
    }
   ],
   "at_price": null,
@@ -3667,12 +3667,12 @@
  },
  "rsi": {
   "d": {
-   "value": 32.08,
+   "value": 32.11,
    "min_30d": 11.2,
    "max_30d": 34.51
   },
   "h": {
-   "value": 57.41,
+   "value": 57.59,
    "min_24h": 30.04,
    "max_24h": 59.03
   }
@@ -3794,19 +3794,19 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-12-12T03:05:00+01:00",
-   "price_chg_pct": -0.13,
-   "oi_chg_pct": -0.48,
-   "cvd_btc": -673.2,
-   "funding_pct": 0.000349,
+   "since": "2026-12-12T03:15:00+01:00",
+   "price_chg_pct": 0.16,
+   "oi_chg_pct": -0.5,
+   "cvd_btc": -704.8,
+   "funding_pct": 0.001278,
    "quadrant": "indéterminé"
   },
   "24h": {
-   "since": "2026-12-11T07:05:00+01:00",
-   "price_chg_pct": 1.95,
-   "oi_chg_pct": -3.7,
-   "cvd_btc": -1479.9,
-   "funding_pct": 0.000371,
+   "since": "2026-12-11T07:15:00+01:00",
+   "price_chg_pct": 1.99,
+   "oi_chg_pct": -3.56,
+   "cvd_btc": -1501.8,
+   "funding_pct": 0.000597,
    "quadrant": "rachats de shorts"
   }
  },
@@ -3826,12 +3826,12 @@
  },
  "mining": {
   "difficulty": 145088938867954.3,
-  "hashrate_ehs": 947.8,
-  "next_adjustment_pct": -7.39,
-  "next_adjustment_at": "2026-12-12T09:16:05+01:00",
+  "hashrate_ehs": 947.4,
+  "next_adjustment_pct": -7.38,
+  "next_adjustment_at": "2026-12-12T09:15:25+01:00",
   "next_adjustment_height": 979776,
-  "remaining_blocks": 12,
-  "epoch_progress_pct": 99.4,
+  "remaining_blocks": 11,
+  "epoch_progress_pct": 99.45,
   "previous_adjustment_pct": 7.61
  },
  "us_markets": {
