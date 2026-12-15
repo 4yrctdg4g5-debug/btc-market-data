@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-12-15T20:09:41+01:00",
+ "snapshot_at": "2026-12-15T20:19:51+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -32,13 +32,13 @@
   "volume_read.profile_text": "texte brut : en-tête « Profil 24 h (spot) · prix k$ · vol. M$ » et « ▲▼ imbalance · VAL→VAH : 70 % du volume » (40 caractères au plus), puis le profil 24 h, une ligne par pas de 250 $, prix décroissants ; partie fixe de 44 caractères (largeur d'écran d'un iPhone en portrait, comme liquidity.ladder_text) : « <bas de la ligne en k$, 2 décimales, virgule (59,25)> <barre><M$ sur 4> <▲/▼><imbalance>% sur 4 », barre de 29 cellules pour la ligne POC (44 − prix 5 − 10), en huitièmes, colonnes alignées ; puis, après une espace et au-delà des 44 caractères (défilement horizontal), les repères séparés par une espace : ◀ POC, VAH (ligne du bord haut), VAL (ligne du bord bas), creux (la flèche ◀ n'est jamais retirée) ; ligne « ━━ prix <prix entier> $ · <HH:MM du snapshot, Paris> ━━… » complétée par des ━ jusqu'à 44 caractères, juste au-dessus de la ligne qui contient le prix s'il est dans sa moitié haute, juste en dessous sinon ; révisé le 28/11/2026 (k$, ligne du prix à la place de ◆, puis largeur d'écran 44, barre de 29)",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 45533.47,
- "price_hl": 45521.0,
- "hl_vs_binance_pct": -0.027,
+ "price": 45582.88,
+ "price_hl": 45577.0,
+ "hl_vs_binance_pct": -0.013,
  "change_pct": {
-  "24h": -2.5,
-  "7d": -4.36,
-  "30d": -29.75
+  "24h": -2.53,
+  "7d": -4.45,
+  "30d": -29.81
  },
  "high_24h": 46880.65,
  "low_24h": 43675.0,
@@ -52,25 +52,25 @@
   },
   "current_hour": {
    "start": "2026-12-15T20:00:00+01:00",
-   "elapsed_min": 10,
-   "volume_usdt": 12885123,
+   "elapsed_min": 20,
+   "volume_usdt": 23486316,
    "avg20_same_hour_usdt": 69065707,
-   "rvol": 0.187,
-   "rvol_prorata": 1.155,
+   "rvol": 0.34,
+   "rvol_prorata": 1.028,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": 1271.1,
    "yesterday_date": "2026-12-14",
-   "today": 714.5,
+   "today": 683.4,
    "today_since": "2026-12-15T00:00:00+01:00",
    "today_hours": 21
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 2022346137,
-  "perp_usdt": 18287022506,
-  "perp_spot_ratio": 9.042
+  "spot_usdt": 2023041719,
+  "perp_usdt": 18324479309,
+  "perp_spot_ratio": 9.058
  },
  "volume_read": {
   "hourly": [
@@ -728,23 +728,23 @@
     "min": 6.344,
     "max": 11.842,
     "n": 14,
-    "current": 9.042,
-    "current_vs_median": 0.972
+    "current": 9.058,
+    "current_vs_median": 0.974
    },
    "hl_share": {
     "median": 0.2396,
     "min": 0.1864,
     "max": 0.3263,
     "n": 14,
-    "current": 0.2517,
-    "current_vs_median": 1.05
+    "current": 0.2523,
+    "current_vs_median": 1.053
    },
    "spot_usdt": {
     "median": 1500257774,
     "min": 786282696,
     "max": 6755075727,
     "n": 14,
-    "current": 2022346137,
+    "current": 2023041719,
     "current_vs_median": 1.348
    }
   },
@@ -1130,18 +1130,18 @@
   },
   "current_hour_reliable": false,
   "timeline_text": "Volume 24 h (spot) vs normale de l'heure\n▕ normale · RVOL · ▲▼ imbalance · prix\n── US 14/12 ──\n20h ████▌  ▕                 0,56 ▲30% +0,2%\n21h ████▍  ▕                 0,55 ▲29% −0,6%\n── Nuit 14/12 ──\n22h ██████▍▕                 0,80 ▲ 4% −0,3%\n23h ███████▊████▊            1,59 ▼ 7% −2,3%\n00h █████▍ ▕                 0,67 ▲20% +0,9%\n── Asie 15/12 ──\n01h ███████▊█▉               1,24 ▲11% −0,1%\n02h ███▋   ▕                 0,45 ▼ 7% −0,3%\n03h ████▍  ▕                 0,55 ▼25% −0,7%\n04h ████▌  ▕                 0,56 ▼ 5% −0,1%\n05h ███████▊███████████████▶ 3,33 ▼19% −1,0%\n06h ███████▊█▏               1,13 ▲11% −0,7%\n07h ███████▊█████████▊       2,21 ▼ 8% −1,7%\n08h ███████▊███▋             1,46 ▲13% +1,0%\n── Europe 15/12 ──\n09h ███████▊█▎               1,15 ▲ 6% +1,0%\n10h ███▍   ▕                 0,42 ▲ 6% +0,8%\n11h ██████ ▕                 0,74 ▲10% +0,9%\n12h ████▉  ▕                 0,62   0% +0,1%\n13h ████▌  ▕                 0,57 ▲ 7% +1,2%\n14h ████▉  ▕                 0,60 ▲13% −0,1%\n── US 15/12 ──\n15h ███████▊██████▊          1,85 ▼14% −1,6%\n16h █████▊ ▕                 0,72 ▲12%  0,0%\n17h █████▋ ▕                 0,70 ▼ 2% −0,1%\n18h █████▏ ▕                 0,63 ▲20% +0,1%\n19h ███████▊██▋              1,33 ▲23% +0,8%",
-  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n46,75 ███▎                           34 ▲30%\n46,50 █████▏                         54 ▲27%\n46,25 █████                          54 ▲ 1%\n46,00 ████▊                          50   0%\n45,75 ████████████████▋             177 ▲ 8% VAH\n45,50 ███████████████████████████▊  294 ▲ 2%\n━━ prix 45 533 $ · 20:09 ━━━━━━━━━━━━━━━━━━━\n45,25 ████████████████████████▍     259   0%\n45,00 █████████████████████████████ 307   0% ◀ POC\n44,75 ██████████████████████▎       236 ▼ 1%\n44,50 ██████████████▊               156 ▼ 2% VAL\n44,25 ████████████▏                 128 ▲ 2%\n44,00 ███████████▍                  120 ▲ 3%\n43,75 ███████████▏                  118 ▲ 3%\n43,50 ██▋                            27 ▲ 1%"
+  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n46,75 ███▎                           34 ▲30%\n46,50 █████▏                         54 ▲27%\n46,25 █████                          54 ▲ 1%\n46,00 ████▊                          50   0%\n45,75 ████████████████▋             177 ▲ 8% VAH\n45,50 ███████████████████████████▊  294 ▲ 2%\n━━ prix 45 583 $ · 20:19 ━━━━━━━━━━━━━━━━━━━\n45,25 ████████████████████████▍     259   0%\n45,00 █████████████████████████████ 307   0% ◀ POC\n44,75 ██████████████████████▎       236 ▼ 1%\n44,50 ██████████████▊               156 ▼ 2% VAL\n44,25 ████████████▏                 128 ▲ 2%\n44,00 ███████████▍                  120 ▲ 3%\n43,75 ███████████▏                  118 ▲ 3%\n43,50 ██▋                            27 ▲ 1%"
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 110017.795,
-   "open_interest_usd": 5008710507,
-   "open_interest_change_24h_btc": 4277.522,
-   "open_interest_change_24h_pct": 4.05,
-   "open_interest_24h_ago_at": "2026-12-14T20:10:00+01:00",
-   "open_interest_change_1h_btc": 2199.052,
-   "open_interest_change_1h_pct": 2.04,
-   "open_interest_1h_ago_at": "2026-12-15T19:10:00+01:00",
+   "open_interest_btc": 109899.082,
+   "open_interest_usd": 5007892358,
+   "open_interest_change_24h_btc": 4156.951,
+   "open_interest_change_24h_pct": 3.93,
+   "open_interest_24h_ago_at": "2026-12-14T20:20:00+01:00",
+   "open_interest_change_1h_btc": 990.658,
+   "open_interest_change_1h_pct": 0.91,
+   "open_interest_1h_ago_at": "2026-12-15T19:20:00+01:00",
    "funding": {
     "current_pct": 0.01,
     "current_annualized_pct": 10.95,
@@ -1184,18 +1184,18 @@
    }
   },
   "hyperliquid": {
-   "oracle": 45535.0,
-   "open_interest_btc": 47418.922,
-   "open_interest_usd": 2158556730,
+   "oracle": 45586.5,
+   "open_interest_btc": 47645.933,
+   "open_interest_usd": 2171558669,
    "funding_hourly_pct": 0.00125,
    "funding_annualized_pct": 10.95,
-   "volume_24h_usd": 4602442776,
-   "premium_vs_binance_pct": -0.027
+   "volume_24h_usd": 4623280758,
+   "premium_vs_binance_pct": -0.013
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-12-15T20:09:41+01:00",
+  "fetched_at": "2026-12-15T20:19:51+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -1214,16 +1214,16 @@
    "BTCUSD_PERP.4"
   ],
   "1h": {
-   "long_usd": 787241,
-   "short_usd": 574444,
-   "since": "2026-12-15T19:10:00+01:00"
+   "long_usd": 705520,
+   "short_usd": 565047,
+   "since": "2026-12-15T19:20:00+01:00"
   },
   "24h": {
-   "long_usd": 109555553,
-   "short_usd": 50276884,
-   "since": "2026-12-14T20:10:00+01:00"
+   "long_usd": 109604416,
+   "short_usd": 50301552,
+   "since": "2026-12-14T20:20:00+01:00"
   },
-  "last_liquidation_at": "2026-12-15T20:08:00+01:00"
+  "last_liquidation_at": "2026-12-15T20:18:00+01:00"
  },
  "liquidity": {
   "computed_at": "2026-12-15T19:48:24+01:00",
@@ -3175,8 +3175,8 @@
   ]
  },
  "market_context": {
-  "fetched_at": "2026-12-15T19:45:53+01:00",
-  "price_eur": 42006.21,
+  "fetched_at": "2026-12-15T20:15:55+01:00",
+  "price_eur": 42167.2,
   "price_eur_source": "binance BTCEUR",
   "eurusd_ecb": {
    "rate": 1.0733,
@@ -3186,25 +3186,25 @@
   "ath": {
    "usd": 126080.0,
    "date": "2025-10-06T12:57:42+02:00",
-   "price_ref_usd": 45292.0,
-   "dist_pct": -64.08,
+   "price_ref_usd": 45474.0,
+   "dist_pct": -63.93,
    "source": "coingecko"
   },
   "global": {
-   "btc_dominance_pct": 53.61,
-   "total_market_cap_usd": 1699514884191,
-   "total_market_cap_change_24h_pct": -4.76,
-   "updated_at": "2026-12-15T19:39:38+01:00",
+   "btc_dominance_pct": 53.67,
+   "total_market_cap_usd": 1703473351919,
+   "total_market_cap_change_24h_pct": -4.95,
+   "updated_at": "2026-12-15T20:09:43+01:00",
    "source": "coingecko"
   },
   "open_interest": {
    "source": "coinalyze",
-   "total_usd": 11219739265,
+   "total_usd": 11281410030,
    "by_market_usd": {
-    "Binance": 5622426398,
-    "Bybit": 3630383549,
-    "Huobi": 59415513,
-    "OKX": 1907513805
+    "Binance": 5684625140,
+    "Bybit": 3622232192,
+    "Huobi": 59881145,
+    "OKX": 1914671554
    },
    "symbols": [
     "BTCUSDT_PERP.A",
@@ -3216,21 +3216,21 @@
     "BTCUSDT_PERP.4",
     "BTCUSD_PERP.4"
    ],
-   "updated_at": "2026-12-15T19:45:53+01:00"
+   "updated_at": "2026-12-15T20:15:56+01:00"
   }
  },
  "news_candidates": {
-  "fetched_at": "2026-12-15T19:45:53+01:00",
+  "fetched_at": "2026-12-15T20:15:55+01:00",
   "window_h": 36,
   "count": 80,
   "per_source": {
    "coindesk": 20,
    "theblock": 20,
    "fed": 0,
-   "sec": 1,
+   "sec": 2,
    "bls": 1,
    "ecb": 2,
-   "cnbc": 30,
+   "cnbc": 31,
    "reuters_via_google_news": 20
   },
   "filtered_out": 0,
@@ -3240,10 +3240,46 @@
   },
   "items": [
    {
-    "published_at": "2026-12-15T19:36:45+01:00",
+    "published_at": "2026-12-15T20:10:30+01:00",
+    "source": "cnbc",
+    "title": "Principal's 401(k) outage shows how retirement savers are 'at the mercy' of their providers—here's what you can do",
+    "link": "https://www.cnbc.com/make-it/2026/12/15/principal-401k-outage-what-to-do.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-15T20:09:55+01:00",
+    "source": "cnbc",
+    "title": "How Harvard prof, top Obama economist Jason Furman is tweaking Vanguard portfolio to save on taxes",
+    "link": "https://www.cnbc.com/2026/12/15/stocks-dividends-taxes-vanguard-funds.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-15T20:09:29+01:00",
+    "source": "cnbc",
+    "title": "Dow falls 600 points as another comeback attempt fails with Nvidia hitting new low for year: Live updates",
+    "link": "https://www.cnbc.com/2026/12/14/stock-market-today-live-updates.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-15T20:05:34+01:00",
+    "source": "cnbc",
+    "title": "OpenAI's Altman, Brockman try to shape DC's AI regulation push",
+    "link": "https://www.cnbc.com/2026/12/15/open-ai-altman-brockman-ai-regulation.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-15T20:00:46+01:00",
     "source": "cnbc",
     "title": "10-year Treasury yield slides as traders once again seek safety from equity sell-off",
     "link": "https://www.cnbc.com/2026/12/15/treasury-yields-wholesale-inflation-data.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-15T19:46:43+01:00",
+    "source": "reuters_via_google_news",
+    "title": "World leaders chart independent course at Trump's G20 summit",
+    "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQZGNEU0pmYTFPc3FTZWR4Z1JLbkE2dzVreHFucUY3SlRXSWw3UjdYbDZHUDVTa0hvbXNTcjBPRlFZTklsWTkzZ3pJS2Zhb21LQ0trQnpkVUdCUGNjOUFvNmNSd3BZelZnX2w5c3o4Zy1VZkllcEU5WmRRTS01dldhdGJveC1rWTNEUk1jN1NnV0Q5ajVOU2MxNThHZmZsT2RCeWw0aUZn?oc=5",
+    "link_resolved": false,
     "also_in": []
    },
    {
@@ -3268,13 +3304,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-15T19:23:44+01:00",
-    "source": "cnbc",
-    "title": "Dow falls 600 points as another comeback attempt fails with Nvidia hitting new low for year: Live updates",
-    "link": "https://www.cnbc.com/2026/12/14/stock-market-today-live-updates.html",
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-15T19:22:44+01:00",
     "source": "cnbc",
     "title": "New York Fed President Williams points to more rate hikes, cites AI's impact",
@@ -3290,6 +3319,14 @@
     "also_in": []
    },
    {
+    "published_at": "2026-12-15T19:14:17+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Pfizer forecasts downbeat 2027 as it faces steep patent cliff",
+    "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQeVlYTERQUDFCZ2FEaFpRYjliSXREUnNKaVZ0dGU1RkFZZUdWSVk3UVpicXQ4YUlOTk12cEdHYlM2bkowdkFpZ19qYnlNN1JhNDN5ZzNfaGM3eEZJeTRVX2tFUnZzdFRXOGpBN19id2ZENEg0S29MLVY0MmJmMWp5NHc0SlVQNjhXbk9Ic1prNXRibkozd3FmRnVZWC00bzN6SWFWSUNGRG8zeTVaaXp1M2ozbTBTUjA0bXhF?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
     "published_at": "2026-12-15T19:13:15+01:00",
     "source": "cnbc",
     "title": "Stocks making the biggest moves midday: Nvidia, Oracle, Cloudflare, Kodiak Sciences & more",
@@ -3297,10 +3334,11 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-15T19:11:49+01:00",
-    "source": "cnbc",
-    "title": "Tesla shares rise as Musk's EV maker gets EU approval for assisted driving system",
-    "link": "https://www.cnbc.com/2026/12/15/tesla-eu-assisted-driving.html",
+    "published_at": "2026-12-15T19:08:35+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Russian firm used AI to lure foreign men to fight in Ukraine, AI companies say",
+    "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOOU5kejlzdENSdlZWRFlKUVFVS2R2dnRGNG5EVU8tek5leEhONnRHaEZCWUp3V0thOTlmZzBMOElwQkRzbDREZ0tOZnRsVDBleWtiejhXNVhUeHdiUG1fLUI0bkxWMDUyelFVRlBxSDlReUVpQkhQWHNQSEJoMVk2RVZ5NDMwN0R0d0tnQ0hOR2FsVUhjdnp1RW5OU3p0YjdndExQRHJUMlpBWWRYZmJRc1JTYlgtZw?oc=5",
+    "link_resolved": false,
     "also_in": []
    },
    {
@@ -3311,18 +3349,11 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-15T19:03:05+01:00",
+    "published_at": "2026-12-15T19:03:39+01:00",
     "source": "reuters_via_google_news",
     "title": "MetLife reveals data breach as cyber hacks jump at life insurers",
     "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQRnZ3Rkp4UW1rQ0ZCWS1qelFidTBkeGE4cGp1Z1BpM0xvcmRUUXdkOXltcU10Mk5Kc3gxc2ZDelpGcWZzbUhEeTZDN3BRZHFFUGF2QnY4QXlyNThxSFdxMjBRRGoycFE2WE9WWndpTVdsRXk1bzFNT3J4X1Z2WnNZTU1BZUxuZlhsdTQ4Z0FramhfMHRKM0oyeFE4Q1NkYTg?oc=5",
     "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-15T19:02:45+01:00",
-    "source": "cnbc",
-    "title": "How Harvard prof, top Obama economist Jason Furman is tweaking Vanguard portfolio to save on taxes",
-    "link": "https://www.cnbc.com/2026/12/15/stocks-dividends-taxes-vanguard-funds.html",
     "also_in": []
    },
    {
@@ -3334,6 +3365,13 @@
     "also_in": []
    },
    {
+    "published_at": "2026-12-15T19:00:14+01:00",
+    "source": "sec",
+    "title": "SEC Hosts Examinations Summit With CFTC, FINRA and NFA",
+    "link": "https://www.sec.gov/newsroom/press-releases/2026-133-sec-hosts-examinations-summit-cftc-finra-nfa",
+    "also_in": []
+   },
+   {
     "published_at": "2026-12-15T18:43:48+01:00",
     "source": "coindesk",
     "title": "WisdomTree gets SEC relief that could open $16 trillion ETF market for tokenization",
@@ -3341,10 +3379,10 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-15T18:40:47+01:00",
+    "published_at": "2026-12-15T18:41:20+01:00",
     "source": "reuters_via_google_news",
-    "title": "Russian firm used AI to lure foreign men to fight in Ukraine, AI companies say",
-    "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOOU5kejlzdENSdlZWRFlKUVFVS2R2dnRGNG5EVU8tek5leEhONnRHaEZCWUp3V0thOTlmZzBMOElwQkRzbDREZ0tOZnRsVDBleWtiejhXNVhUeHdiUG1fLUI0bkxWMDUyelFVRlBxSDlReUVpQkhQWHNQSEJoMVk2RVZ5NDMwN0R0d0tnQ0hOR2FsVUhjdnp1RW5OU3p0YjdndExQRHJUMlpBWWRYZmJRc1JTYlgtZw?oc=5",
+    "title": "Trump says Turkey qualifies for F-35 jets after S-400 pledge",
+    "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOeXM0b25zazJxb0ZxUl8zZmYxS0tZMWFMMDJUS0ZSM0xueVYxdzlMbFgtQWZyTDlqNEpiRnhNaVNQWDdjN2VDZXVYeWE5cnk3RlBERURseFc3UVZ5XzdyZFdGRTI5UnptSE1rdGRNYzBWb2tvRzY2MEVMWXJHUFI5SkdhN09lNjVFSE5TZ2owaHNmSE93eDN2cHk3cmdPZw?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3425,6 +3463,14 @@
     "also_in": []
    },
    {
+    "published_at": "2026-12-15T18:11:00+01:00",
+    "source": "reuters_via_google_news",
+    "title": "UnitedHealth defeats US Justice Department's Medicare billing case",
+    "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPU0d0Zi1DY1A5ZVFXQVpXYmZ1VHFXcGU4ckdmYlZvVjBMU2Z1amRMZ0RlazRzVjVjLWxFRVlwZkdKZVFkdmxuTHZYOERmMlkxX2tsQlNxQS10Z0ZxNE9xQjF5bVp4X0IxZTZDaGl4a244NGVqa2htOVp5cmhzeG1HRkR3cS03RU9qVm9uUHJhNk5xYkYzeWlnNVVsZ2FMLVRRa1RJNkQ5bGlYeFA5blBIOUt3OWdlSkVuM0E?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
     "published_at": "2026-12-15T18:10:11+01:00",
     "source": "reuters_via_google_news",
     "title": "European Commission proposes new recycling rules to boost industry, security",
@@ -3437,14 +3483,6 @@
     "source": "reuters_via_google_news",
     "title": "L'Oreal, Essilux near stake deal valuing Armani at €5.3 billion, sources say",
     "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPeXg1YkJhUC10cThFY2xMS21xeFNvUEd1ekxYcm1mRVVsRm9WdTA1cnR5NEJReTVqMGJhN1d1Xy1JbEt0bkM5X1JhMkw1YXhtSU5kemVSaE5WUGVsNnh3RjZ6bDlla1U5c19DaEVOQTAyRUdhd003YW1GeXliNXJlUmhibF9HVzJSeEtzQ2JBRjVJRnZhZ29OTUtoNHdCdjhCRWJ4TVVkNHpqdDFZb1ptLQ?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-15T18:04:34+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Trump courts Xi at G20 as trade truce nears expiry",
-    "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQZGNEU0pmYTFPc3FTZWR4Z1JLbkE2dzVreHFucUY3SlRXSWw3UjdYbDZHUDVTa0hvbXNTcjBPRlFZTklsWTkzZ3pJS2Zhb21LQ0trQnpkVUdCUGNjOUFvNmNSd3BZelZnX2w5c3o4Zy1VZkllcEU5WmRRTS01dldhdGJveC1rWTNEUk1jN1NnV0Q5ajVOU2MxNThHZmZsT2RCeWw0aUZn?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3508,10 +3546,10 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-15T17:49:37+01:00",
+    "published_at": "2026-12-15T17:49:26+01:00",
     "source": "reuters_via_google_news",
-    "title": "Trump says Turkey qualifies for F-35 jets after S-400 pledge",
-    "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOeXM0b25zazJxb0ZxUl8zZmYxS0tZMWFMMDJUS0ZSM0xueVYxdzlMbFgtQWZyTDlqNEpiRnhNaVNQWDdjN2VDZXVYeWE5cnk3RlBERURseFc3UVZ5XzdyZFdGRTI5UnptSE1rdGRNYzBWb2tvRzY2MEVMWXJHUFI5SkdhN09lNjVFSE5TZ2owaHNmSE93eDN2cHk3cmdPZw?oc=5",
+    "title": "Mexico leaves G20 without US trade deal as tariffs weigh on manufacturers",
+    "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxONE9VSkhUUE5rMVptWVdQV3ZFLWNhUDZHUEdzUDNiTElnczd0WVVIYjFCb3JRUzdLTU9Sd09yaFIwRWFvYWw1TGFwR3NWdTluSzd6U2JZTVBobVJ4NVA0SDRLQk9PcVRSTFl2WVlPWk80TFRKWW5VOFFpRGRsblRpN2RYZ3l1Z21VWW9URk1XOWFVQktyYTFnbDlKRVV2bkE3bUl3Z3k4VkRYSE9PcVN6RzVEQmR3R1hPbTUtUlZMWTNwVEF3YXhIYTd1d1JnUQ?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -3523,34 +3561,10 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-15T17:45:01+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Tesla wins key EU nod for assisted driving tech, a boost in EV battle",
-    "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNNnpVa3NRMGN3OUJpOHpVZGZIWDFSWTc2RXlDLUJ5Njl0emMyTnNQUlJSSWpsT3VxNjdDemw1MWZYNldCRWxMZXRCeUp1eEpiQnRyUzZkcjREcnlZQ1dNOVZQb0owNmEyQV9EWDhQbmZNM09KQ2U1NnhBeEVvazh1dGZFSWMwNi0zcHFFQ3lYVDNvaTRJcEtYZHNtcGV3Ym9pQVU5MHRWZ1dUWWVn?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-15T17:42:15+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Pfizer forecasts downbeat 2027 as it faces steep patent cliff",
-    "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQeVlYTERQUDFCZ2FEaFpRYjliSXREUnNKaVZ0dGU1RkFZZUdWSVk3UVpicXQ4YUlOTk12cEdHYlM2bkowdkFpZ19qYnlNN1JhNDN5ZzNfaGM3eEZJeTRVX2tFUnZzdFRXOGpBN19id2ZENEg0S29MLVY0MmJmMWp5NHc0SlVQNjhXbk9Ic1prNXRibkozd3FmRnVZWC00bzN6SWFWSUNGRG8zeTVaaXp1M2ozbTBTUjA0bXhF?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-15T17:39:55+01:00",
     "source": "theblock",
     "title": "Coinbase fast-tracks post-quantum vault upgrade, cryptography chief says it’s ‘all hands on deck’",
     "link": "https://www.theblock.co/news/ecosystems/2026-12-15-coinbase-fast-tracks-post-quantum-vault-upgrade-cryptography-chief-says-all-hands-on-deck-455628",
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-15T17:30:51+01:00",
-    "source": "reuters_via_google_news",
-    "title": "New York Times signs expanded AI content deal with Google",
-    "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNV0NWcGV4Sl8xLXhXb2Q1WVhHTU9HMHZLZ0FTWDRMWVpVcld6MEFSdjZ2dnZFbTdGdnZsWTJ0NlZxX3Z0amUxc25kLXU5XzBEMmdTcjNOZ1AxN21TMWdsNzBXWm5tNUxtMlZDVFlMVjJGZURPQUJCd3BpQXB0VjVtR2pmV2lVQ3EwMm5KbUNFSVB5RzlRbFphQ2daeUQwamRVY0kwRFVwVDFrVkxTaksw?oc=5",
-    "link_resolved": false,
     "also_in": []
    },
    {
@@ -3579,20 +3593,6 @@
     "source": "theblock",
     "title": "Coinbase brings stock perps to the US with 57 listings, including JPMorgan, Visa and Tesla",
     "link": "https://www.theblock.co/news/business/2026-12-15-coinbase-stock-perps-the-us-57-listings-jpmorgan-visa-tesla-455631",
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-15T16:52:18+01:00",
-    "source": "cnbc",
-    "title": "Layoff and buyout packages are shrinking: How workers can negotiate better terms",
-    "link": "https://www.cnbc.com/2026/12/15/how-to-negotiate-severance-package.html",
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-15T16:45:20+01:00",
-    "source": "cnbc",
-    "title": "Pfizer issues soft 2027 forecast, expecting $5 billion hit from patent expirations",
-    "link": "https://www.cnbc.com/2026/12/15/pfizer-2027-earnings-guidance.html",
     "also_in": []
    },
    {
@@ -3880,32 +3880,32 @@
   {
    "value": 48197.68,
    "kind": "pivot_week_P",
-   "dist_pct": 5.85
+   "dist_pct": 5.74
   },
   {
    "value": 47226.27,
    "kind": "pivot_day_R1",
-   "dist_pct": 3.72
+   "dist_pct": 3.61
   },
   {
    "value": 46140.64,
    "kind": "pivot_day_P",
-   "dist_pct": 1.33
+   "dist_pct": 1.22
   },
   {
    "value": 45295.12,
    "kind": "pivot_week_S1",
-   "dist_pct": -0.52
+   "dist_pct": -0.63
   },
   {
    "value": 44248.8,
    "kind": "pivot_day_S1",
-   "dist_pct": -2.82
+   "dist_pct": -2.93
   },
   {
    "value": 43675.0,
    "kind": "low_7d",
-   "dist_pct": -4.08
+   "dist_pct": -4.19
   }
  ],
  "levels_zones": {
@@ -3932,7 +3932,7 @@
     ],
     "n_families": 1,
     "side": "above",
-    "dist_pct": 3.72
+    "dist_pct": 3.61
    },
    {
     "lo": 48198,
@@ -3953,7 +3953,7 @@
     ],
     "n_families": 1,
     "side": "above",
-    "dist_pct": 5.85
+    "dist_pct": 5.74
    },
    {
     "lo": 50000,
@@ -3980,7 +3980,7 @@
     ],
     "n_families": 2,
     "side": "above",
-    "dist_pct": 9.81
+    "dist_pct": 9.69
    }
   ],
   "below": [
@@ -4003,14 +4003,14 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -10.32
+    "dist_pct": -10.42
    }
   ],
   "at_price": {
    "lo": 43675,
    "hi": 46141,
    "mid": 44908,
-   "width_pct": 5.42,
+   "width_pct": 5.41,
    "kinds": [
     "low_7d",
     "pivot_day_S1",
@@ -4053,12 +4053,12 @@
  },
  "rsi": {
   "d": {
-   "value": 30.42,
+   "value": 30.57,
    "min_30d": 11.2,
    "max_30d": 34.51
   },
   "h": {
-   "value": 50.08,
+   "value": 50.74,
    "min_24h": 17.36,
    "max_24h": 52.11
   }
@@ -4143,7 +4143,7 @@
      "rvol": 0.929,
      "cvd_btc": 512.1,
      "oi_change_pct": 1.16,
-     "price_now_vs_level_pct": -0.25
+     "price_now_vs_level_pct": -0.15
     },
     "weekend": false
    },
@@ -4165,7 +4165,7 @@
      "rvol": 2.108,
      "cvd_btc": -561.2,
      "oi_change_pct": 1.789,
-     "price_now_vs_level_pct": 1.12
+     "price_now_vs_level_pct": 1.23
     },
     "weekend": false
    }
@@ -4254,7 +4254,7 @@
       "rvol": 1.59,
       "cvd_btc": -172.9,
       "oi_change_pct": -0.081,
-      "price_now_vs_level_pct": -0.25
+      "price_now_vs_level_pct": -0.15
      },
      "weekend": false
     }
@@ -4263,19 +4263,19 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-12-15T16:05:00+01:00",
-   "price_chg_pct": 1.3,
-   "oi_chg_pct": 1.38,
-   "cvd_btc": 988.6,
-   "funding_pct": 0.009386,
+   "since": "2026-12-15T16:15:00+01:00",
+   "price_chg_pct": 1.98,
+   "oi_chg_pct": 1.36,
+   "cvd_btc": 957.4,
+   "funding_pct": 0.009498,
    "quadrant": "nouveaux longs"
   },
   "24h": {
-   "since": "2026-12-14T20:05:00+01:00",
-   "price_chg_pct": -2.52,
-   "oi_chg_pct": 4.09,
-   "cvd_btc": 1115.9,
-   "funding_pct": 0.007739,
+   "since": "2026-12-14T20:15:00+01:00",
+   "price_chg_pct": -2.4,
+   "oi_chg_pct": 3.9,
+   "cvd_btc": 1113.8,
+   "funding_pct": 0.007785,
    "quadrant": "nouveaux shorts"
   }
  },
@@ -4295,12 +4295,12 @@
  },
  "mining": {
   "difficulty": 134676186573113.9,
-  "hashrate_ehs": 987.4,
-  "next_adjustment_pct": 6.49,
-  "next_adjustment_at": "2026-12-25T12:22:33+01:00",
+  "hashrate_ehs": 986.6,
+  "next_adjustment_pct": 6.68,
+  "next_adjustment_at": "2026-12-25T11:50:06+01:00",
   "next_adjustment_height": 981792,
-  "remaining_blocks": 1481,
-  "epoch_progress_pct": 26.54,
+  "remaining_blocks": 1479,
+  "epoch_progress_pct": 26.64,
   "previous_adjustment_pct": -7.18
  },
  "us_markets": {
@@ -4815,5 +4815,14 @@
    }
   ]
  },
- "errors": []
+ "errors": [
+  {
+   "source": "us_markets_es",
+   "message": "avertissement : dernière bougie à 2026-12-15T19:49:35+01:00, il y a 30 min, alors que le marché est censé coter ; valeur gardée"
+  },
+  {
+   "source": "us_markets_nq",
+   "message": "avertissement : dernière bougie à 2026-12-15T19:49:35+01:00, il y a 30 min, alors que le marché est censé coter ; valeur gardée"
+  }
+ ]
 }
