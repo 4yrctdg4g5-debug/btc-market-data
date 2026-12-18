@@ -1,5 +1,5 @@
 {
- "snapshot_at": "2026-12-18T14:21:51+01:00",
+ "snapshot_at": "2026-12-18T14:32:02+01:00",
  "source": "tracker/market.py (collecteur local, launchd toutes les 10 min)",
  "conventions": {
   "horodatages": "ISO 8601, fuseau Europe/Paris",
@@ -32,13 +32,13 @@
   "volume_read.profile_text": "texte brut : en-tête « Profil 24 h (spot) · prix k$ · vol. M$ » et « ▲▼ imbalance · VAL→VAH : 70 % du volume » (40 caractères au plus), puis le profil 24 h, une ligne par pas de 250 $, prix décroissants ; partie fixe de 44 caractères (largeur d'écran d'un iPhone en portrait, comme liquidity.ladder_text) : « <bas de la ligne en k$, 2 décimales, virgule (59,25)> <barre><M$ sur 4> <▲/▼><imbalance>% sur 4 », barre de 29 cellules pour la ligne POC (44 − prix 5 − 10), en huitièmes, colonnes alignées ; puis, après une espace et au-delà des 44 caractères (défilement horizontal), les repères séparés par une espace : ◀ POC, VAH (ligne du bord haut), VAL (ligne du bord bas), creux (la flèche ◀ n'est jamais retirée) ; ligne « ━━ prix <prix entier> $ · <HH:MM du snapshot, Paris> ━━… » complétée par des ━ jusqu'à 44 caractères, juste au-dessus de la ligne qui contient le prix s'il est dans sa moitié haute, juste en dessous sinon ; révisé le 28/11/2026 (k$, ligne du prix à la place de ◆, puis largeur d'écran 44, barre de 29)",
   "null": "valeur indisponible ; la cause est dans errors"
  },
- "price": 44061.91,
- "price_hl": 44035.0,
- "hl_vs_binance_pct": -0.061,
+ "price": 44004.28,
+ "price_hl": 43980.0,
+ "hl_vs_binance_pct": -0.055,
  "change_pct": {
-  "24h": -3.22,
-  "7d": -5.87,
-  "30d": -31.22
+  "24h": -3.31,
+  "7d": -5.95,
+  "30d": -31.42
  },
  "high_24h": 46493.32,
  "low_24h": 43877.84,
@@ -52,25 +52,25 @@
   },
   "current_hour": {
    "start": "2026-12-18T14:00:00+01:00",
-   "elapsed_min": 22,
-   "volume_usdt": 39742299,
+   "elapsed_min": 32,
+   "volume_usdt": 47446924,
    "avg20_same_hour_usdt": 112449384,
-   "rvol": 0.353,
-   "rvol_prorata": 0.97,
+   "rvol": 0.422,
+   "rvol_prorata": 0.79,
    "hours_in_avg": 20
   },
   "cvd_btc": {
    "yesterday": 3592.1,
    "yesterday_date": "2026-12-17",
-   "today": -828.5,
+   "today": -845.9,
    "today_since": "2026-12-18T00:00:00+01:00",
    "today_hours": 15
   }
  },
  "volume_split_24h": {
-  "spot_usdt": 1233675199,
-  "perp_usdt": 13520637274,
-  "perp_spot_ratio": 10.96
+  "spot_usdt": 1233722322,
+  "perp_usdt": 13472065329,
+  "perp_spot_ratio": 10.92
  },
  "volume_read": {
   "hourly": [
@@ -728,23 +728,23 @@
     "min": 6.344,
     "max": 11.842,
     "n": 14,
-    "current": 10.96,
-    "current_vs_median": 1.175
+    "current": 10.92,
+    "current_vs_median": 1.17
    },
    "hl_share": {
     "median": 0.2419,
     "min": 0.1864,
     "max": 0.2932,
     "n": 14,
-    "current": 0.2672,
-    "current_vs_median": 1.105
+    "current": 0.2702,
+    "current_vs_median": 1.117
    },
    "spot_usdt": {
     "median": 1555281715,
     "min": 786282696,
     "max": 6599763133,
     "n": 14,
-    "current": 1233675199,
+    "current": 1233722322,
     "current_vs_median": 0.793
    }
   },
@@ -1046,23 +1046,23 @@
     ]
    }
   },
-  "current_hour_reliable": false,
+  "current_hour_reliable": true,
   "timeline_text": "Volume 24 h (spot) vs normale de l'heure\n▕ normale · RVOL · ▲▼ imbalance · prix\n── Europe 17/12 ──\n14h ███▋   ▕                 0,45 ▲18% −0,1%\n── US 17/12 ──\n15h ██████▋▕                 0,82 ▲ 6% +1,0%\n16h █████▊ ▕                 0,73 ▲ 7% −1,0%\n17h ████▌  ▕                 0,56 ▲23% +0,5%\n18h ███████▉                 0,98 ▲19% +1,1%\n19h ████▋  ▕                 0,58 ▲25% −0,2%\n20h ████▉  ▕                 0,61 ▲ 5% −0,7%\n21h █████▌ ▕                 0,69 ▲ 4% +0,5%\n── Nuit 17/12 ──\n22h ███▏   ▕                 0,40 ▼15% −0,3%\n23h ███    ▕                 0,38 ▼ 4% −0,6%\n00h ██████▌▕                 0,81 ▼15% −1,9%\n── Asie 18/12 ──\n01h █████▋ ▕                 0,70 ▲ 6% +1,0%\n02h ███████▊██▏              1,27 ▲ 6% −0,1%\n03h ███████▏                 0,88 ▼15% −1,5%\n04h █████  ▕                 0,63 ▲ 6% +0,4%\n05h ███▉   ▕                 0,48 ▼ 9% −0,2%\n06h ███▏   ▕                 0,38 ▲14% +0,4%\n07h ███▏   ▕                 0,39 ▲ 1%  0,0%\n08h ██▌    ▕                 0,31 ▼ 2%  0,0%\n── Europe 18/12 ──\n09h ████▌  ▕                 0,56 ▼43% −0,3%\n10h ██▋    ▕                 0,33 ▼ 3% −0,7%\n11h ████   ▕                 0,50 ▼16% +0,5%\n12h ███    ▕                 0,37 ▼ 9% −0,2%\n13h █▉     ▕                 0,23 ▼ 8% −0,5%",
-  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n46,25 ████████▏                      54 ▲20%\n46,00 █████████████████████████▏    166 ▲ 8%\n45,75 ███████████████████████▏      153 ▲ 7% VAH\n45,50 █████████████████████▉        144 ▲ 9%\n45,25 ████████████████████████      159 ▲ 6%\n45,00 ████████████████▋             110   0%\n44,75 ██████████████████████▌       149 ▼ 9%\n44,50 █████████████████████████████ 192 ▼10% ◀ POC VAL\n44,25 ████████████▊                  84 ▼10%\n44,00 ▊                               5 ▼16%\n━━ prix 44 062 $ · 14:21 ━━━━━━━━━━━━━━━━━━━"
+  "profile_text": "Profil 24 h (spot) · prix k$ · vol. M$\n▲▼ imbalance · VAL→VAH : 70 % du volume\n46,25 ████████▏                      54 ▲20%\n46,00 █████████████████████████▏    166 ▲ 8%\n45,75 ███████████████████████▏      153 ▲ 7% VAH\n45,50 █████████████████████▉        144 ▲ 9%\n45,25 ████████████████████████      159 ▲ 6%\n45,00 ████████████████▋             110   0%\n44,75 ██████████████████████▌       149 ▼ 9%\n44,50 █████████████████████████████ 192 ▼10% ◀ POC VAL\n44,25 ████████████▊                  84 ▼10%\n44,00 ▊                               5 ▼16%\n━━ prix 44 004 $ · 14:32 ━━━━━━━━━━━━━━━━━━━"
  },
  "derivatives": {
   "binance": {
-   "open_interest_btc": 116261.517,
-   "open_interest_usd": 5120831525,
-   "open_interest_change_24h_btc": 1488.038,
-   "open_interest_change_24h_pct": 1.3,
-   "open_interest_24h_ago_at": "2026-12-17T14:20:00+01:00",
-   "open_interest_change_1h_btc": 1610.111,
-   "open_interest_change_1h_pct": 1.404,
-   "open_interest_1h_ago_at": "2026-12-18T13:20:00+01:00",
+   "open_interest_btc": 116428.464,
+   "open_interest_usd": 5120954632,
+   "open_interest_change_24h_btc": 1944.2,
+   "open_interest_change_24h_pct": 1.7,
+   "open_interest_24h_ago_at": "2026-12-17T14:30:00+01:00",
+   "open_interest_change_1h_btc": 1753.763,
+   "open_interest_change_1h_pct": 1.529,
+   "open_interest_1h_ago_at": "2026-12-18T13:30:00+01:00",
    "funding": {
-    "current_pct": 0.007939,
-    "current_annualized_pct": 8.69,
+    "current_pct": 0.007719,
+    "current_annualized_pct": 8.45,
     "next_funding_at": "2026-12-18T17:00:00+01:00",
     "interval_h": 8,
     "previous": [
@@ -1102,18 +1102,18 @@
    }
   },
   "hyperliquid": {
-   "oracle": 44057.1,
-   "open_interest_btc": 47019.767,
-   "open_interest_usd": 2070515422,
-   "funding_hourly_pct": 0.00125,
-   "funding_annualized_pct": 10.95,
-   "volume_24h_usd": 3613270303,
-   "premium_vs_binance_pct": -0.061
+   "oracle": 44003.0,
+   "open_interest_btc": 47373.529,
+   "open_interest_usd": 2083487827,
+   "funding_hourly_pct": 0.000829,
+   "funding_annualized_pct": 7.26,
+   "volume_24h_usd": 3639636471,
+   "premium_vs_binance_pct": -0.055
   }
  },
  "liquidations": {
   "source": "coinalyze",
-  "fetched_at": "2026-12-18T14:21:51+01:00",
+  "fetched_at": "2026-12-18T14:32:02+01:00",
   "interval": "1min",
   "markets": [
    "Binance",
@@ -1132,16 +1132,16 @@
    "BTCUSD_PERP.4"
   ],
   "1h": {
-   "long_usd": 4766594,
-   "short_usd": 65784,
-   "since": "2026-12-18T13:22:00+01:00"
+   "long_usd": 4847249,
+   "short_usd": 66178,
+   "since": "2026-12-18T13:33:00+01:00"
   },
   "24h": {
-   "long_usd": 41050575,
-   "short_usd": 47775168,
-   "since": "2026-12-17T14:22:00+01:00"
+   "long_usd": 40706220,
+   "short_usd": 47769280,
+   "since": "2026-12-17T14:33:00+01:00"
   },
-  "last_liquidation_at": "2026-12-18T14:20:00+01:00"
+  "last_liquidation_at": "2026-12-18T14:28:00+01:00"
  },
  "liquidity": {
   "computed_at": "2026-12-18T13:59:06+01:00",
@@ -2672,8 +2672,8 @@
   ]
  },
  "market_context": {
-  "fetched_at": "2026-12-18T13:54:25+01:00",
-  "price_eur": 41419.86,
+  "fetched_at": "2026-12-18T14:24:28+01:00",
+  "price_eur": 41097.02,
   "price_eur_source": "binance BTCEUR",
   "eurusd_ecb": {
    "rate": 1.0711,
@@ -2683,25 +2683,25 @@
   "ath": {
    "usd": 126080.0,
    "date": "2025-10-06T12:57:42+02:00",
-   "price_ref_usd": 44373.0,
-   "dist_pct": -64.81,
+   "price_ref_usd": 44017.0,
+   "dist_pct": -65.09,
    "source": "coingecko"
   },
   "global": {
-   "btc_dominance_pct": 53.79,
-   "total_market_cap_usd": 1656649910962,
-   "total_market_cap_change_24h_pct": -6.2,
-   "updated_at": "2026-12-18T13:51:54+01:00",
+   "btc_dominance_pct": 53.65,
+   "total_market_cap_usd": 1652511966091,
+   "total_market_cap_change_24h_pct": -6.61,
+   "updated_at": "2026-12-18T14:22:00+01:00",
    "source": "coingecko"
   },
   "open_interest": {
    "source": "coinalyze",
-   "total_usd": 11141917825,
+   "total_usd": 11100897112,
    "by_market_usd": {
-    "Binance": 5826721522,
-    "Bybit": 3305296859,
-    "Huobi": 70840960,
-    "OKX": 1939058485
+    "Binance": 5852476297,
+    "Bybit": 3253658207,
+    "Huobi": 69935984,
+    "OKX": 1924826625
    },
    "symbols": [
     "BTCUSDT_PERP.A",
@@ -2713,11 +2713,11 @@
     "BTCUSDT_PERP.4",
     "BTCUSD_PERP.4"
    ],
-   "updated_at": "2026-12-18T13:54:25+01:00"
+   "updated_at": "2026-12-18T14:24:27+01:00"
   }
  },
  "news_candidates": {
-  "fetched_at": "2026-12-18T13:54:25+01:00",
+  "fetched_at": "2026-12-18T14:24:28+01:00",
   "window_h": 36,
   "count": 80,
   "per_source": {
@@ -2737,10 +2737,62 @@
   },
   "items": [
    {
-    "published_at": "2026-12-18T13:53:28+01:00",
+    "published_at": "2026-12-18T14:20:13+01:00",
+    "source": "cnbc",
+    "title": "Luigi Mangione due for sentencing in health insurance CEO killing case",
+    "link": "https://www.cnbc.com/2026/12/18/mangione-due-for-sentencing-in-health-insurance-ceo-killing-case.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-18T14:17:38+01:00",
+    "source": "cnbc",
+    "title": "Stocks making the biggest moves premarket: Nike, Micron, Progress Software & more",
+    "link": "https://www.cnbc.com/2026/12/18/stocks-moving-the-most-today-live-updates.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-18T13:57:16+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Ukraine attacks Crimean Bridge a week before US-negotiated holiday ceasefire",
+    "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNM3psb1ozbXo1NFR4eEJEM090MFJCYXJ5TDJPeDVCWE1xcmtobkhOUUJtS0N6UmV5ZlZ3TjRKMnprZ1RFVGZKYkZQQ04zX0NmbXdGX2FvRGdXdVRfN2JsemFZb2Fvay15dW04X0VpWFplVlJaTkVQaExiTzJzMDlrQ2pPalY2NVpib3gyaEhUaEd5Sl91TnFRUHlXc3REZWtaNkxJSzl1LS1lNzBXRmhF?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-18T13:56:43+01:00",
+    "source": "cnbc",
+    "title": "Brent oil holds near $90 as Iranian tanker attacks spread beyond Strait of Hormuz",
+    "link": "https://www.cnbc.com/2026/12/18/oil-prices-brent-wti-crude-iran-war.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-18T13:55:10+01:00",
     "source": "cnbc",
     "title": "Darden Restaurants’ sales rise 6% as Olive Garden bounces back",
     "link": "https://www.cnbc.com/2026/12/18/darden-restaurants-dri-q2-2027-earnings.html",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-18T13:45:25+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Gold heads for second straight weekly fall on hawkish Fed signals, dollar strength",
+    "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQeUh4SGdqRjJuanZJczF1eUVYcllTbmRRdk9qREZDeTJOSWoxNWM2QlV1aHFpMHY4S2FaYmtnR2l3MEFxNWFiSnFPWElDdFJob29YWFlyQmZOZnhiOG9BOVRjVGNnX2g2ZktybnVZZ0NqaFpEaE1OcUUtWVdZeWhHaDc4R1JPTmdGeXlRNzlPYi1odzh6UlQwZ3k0cEpUazUwTTRR?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-18T13:45:01+01:00",
+    "source": "cnbc",
+    "title": "Earn 4% with this CD and take your money out whenever you want",
+    "link": "https://www.cnbc.com/select/marcus-no-penalty-cd/",
+    "also_in": []
+   },
+   {
+    "published_at": "2026-12-18T13:41:45+01:00",
+    "source": "reuters_via_google_news",
+    "title": "German upper house supports review that could lead to AfD ban",
+    "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPRzRsTGdkZXdYSnRlaVlwUWVLVVUzTnJLRTVnanBCdzRhWWZSQlJ6ekZUbWdLbVR5YV9oeklZR2EweWxnMVNZaEV0dHpLcHpZNnFXand0YlppMDR6b2RPVDRCaUJhcXEyQzgzeG5wc1lTVmJleXhjbW9xVmN0ZzM2aUlBUklEVnh4YTZySFEzWmtBXzFDa3Z6bHJRYXU3VG5NSVdtcFoyNGFtV29TTEhCWA?oc=5",
+    "link_resolved": false,
     "also_in": []
    },
    {
@@ -2781,6 +2833,14 @@
     "also_in": []
    },
    {
+    "published_at": "2026-12-18T13:19:02+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Yen wavers after BOJ delivers expected hike, dollar on best run since 2023",
+    "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNeTZoQmU0dFVoRGNpbnRSMmV6aHZYRUpBWU1Yanc3eE1rUmVvRWN2VXFMNlhmdHp1U2FNSmE0VnRvZzNHdVNFcVZadU5RZ3BLR2lzamhoYTRfVWE1SUREOEstZ1h2RXBIdXBvbERvRXNLTGdsaDlveEpNYlpYUGQtWkpZUmlsOFhhcXlxT0dORThIbjFpT0tZNVhYMlVGWFNfbWh6am81WkczaXE2?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
     "published_at": "2026-12-18T13:10:24+01:00",
     "source": "cnbc",
     "title": "Micron offers year-end reassurance on AI buildout. But skepticism remains",
@@ -2809,13 +2869,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-18T12:36:18+01:00",
-    "source": "cnbc",
-    "title": "Brent oil holds near $90 as Iranian tanker attacks spread beyond Strait of Hormuz",
-    "link": "https://www.cnbc.com/2026/12/18/oil-prices-brent-wti-crude-iran-war.html",
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-18T12:34:47+01:00",
     "source": "reuters_via_google_news",
     "title": "US Justice Department sought to question Lutnick lieutenant over role in Nvidia chip smuggling probe, sources say",
@@ -2824,26 +2877,18 @@
     "also_in": []
    },
    {
+    "published_at": "2026-12-18T12:26:17+01:00",
+    "source": "reuters_via_google_news",
+    "title": "Micron shares slide as export curbs, weak China demand cloud outlook",
+    "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNN1hBazB1UW96RGNvb251T003bTlOZ1Fkcm05S3NneTVqT1VnNmRTeUdvVVoyU2dUNjA5RnpGZTFMVFZGelBpRW5xdU15ZS1teXh1Qlo2bTlOeGxwUERheDVfNlpYdHhWa0ozSFBhM254NnlPdERScTdwYlF6WGhUTEd3UU9qRE02a3YtV3J2dGttM3JUa0E1Mm5NRk0zQkVQbnlHVVdUMWVkc285UTlwMkR3?oc=5",
+    "link_resolved": false,
+    "also_in": []
+   },
+   {
     "published_at": "2026-12-18T12:22:50+01:00",
     "source": "reuters_via_google_news",
     "title": "Behind China's renewed push to turn geopolitical turmoil into yuan gains",
     "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPeGp4STNKSkVmNWU4M05ob1NPVmN0eW52U3JXSDhOZWNGRzh6VFBKX0VxMHRYVThaZnpMN0NKdkRKTTJMcmZpWDJsZTA5ZjRHTVA0Um5qNEZiRURVMUdkVUdNdDk5Z0F4ZUFKRkI0b0JXbWVHcGZ3cmtPaHp0ZTBaOFlvS0dfZHA3bEpZWmRYakZhWVQ3aFJTY25xMG5ZTC1CUlhpUzF5U3EyRTUxbXduQmdEak1QdDVhZHlRNmdB?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-18T12:22:18+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Ukraine attacks Crimean Bridge a week before US-negotiated holiday ceasefire",
-    "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNM3psb1ozbXo1NFR4eEJEM090MFJCYXJ5TDJPeDVCWE1xcmtobkhOUUJtS0N6UmV5ZlZ3TjRKMnprZ1RFVGZKYkZQQ04zX0NmbXdGX2FvRGdXdVRfN2JsemFZb2Fvay15dW04X0VpWFplVlJaTkVQaExiTzJzMDlrQ2pPalY2NVpib3gyaEhUaEd5Sl91TnFRUHlXc3REZWtaNkxJSzl1LS1lNzBXRmhF?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-18T12:20:58+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Gold heads for second straight weekly fall on hawkish Fed signals, dollar strength",
-    "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQeUh4SGdqRjJuanZJczF1eUVYcllTbmRRdk9qREZDeTJOSWoxNWM2QlV1aHFpMHY4S2FaYmtnR2l3MEFxNWFiSnFPWElDdFJob29YWFlyQmZOZnhiOG9BOVRjVGNnX2g2ZktybnVZZ0NqaFpEaE1OcUUtWVdZeWhHaDc4R1JPTmdGeXlRNzlPYi1odzh6UlQwZ3k0cEpUazUwTTRR?oc=5",
     "link_resolved": false,
     "also_in": []
    },
@@ -2964,30 +3009,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-18T10:40:26+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Iran's economy is under siege, but resisting collapse",
-    "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPaHJCZkhaOTl3eGE0YVoyX0ZwLXhqd1UzaTcyblJnaFdiRFpuZVNkbEczRGtoWlNkaW1hS1JWMlk5aS1heDBpR3NtdHNPMEZSMllWZkt6MGg2UThrZkRWUk9zOGgxNDNncVJUVEFDUFk5YWoxXzZDcE5FdV9xaHlWdGU2YnQyMmt0a0lIT1VTMVlmMHRwRXBLU0UzRkRKY1NGRmpv?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-18T10:36:32+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Fuel sales and Grand Theft Auto drive up UK retail sales",
-    "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPM05IMVNKZFE5aG01RUk4dWFBbG5rX3NYdERaNUxOdjFRT2ZQbFdldnh0Sk5mUmpmbGFMWGpmREQ1NjVCRTlWamZyeWhUUmlyNlp2bkJQMzV5eHpEeWM4aVRiOFdFSFpfYkt4UDNWUnB6T1JHcU1QMERtbGhwS3FkNVJOdUNrSEVDRlpOUzJaejNPWGladUtxRV8zRjFoUjk5bDhQeUxJTnJpeXJCQnNzMERGUQ?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-18T10:27:30+01:00",
-    "source": "reuters_via_google_news",
-    "title": "Yen firms as BOJ delivers expected hike, dollar eyes best run since 2023",
-    "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNeTZoQmU0dFVoRGNpbnRSMmV6aHZYRUpBWU1Yanc3eE1rUmVvRWN2VXFMNlhmdHp1U2FNSmE0VnRvZzNHdVNFcVZadU5RZ3BLR2lzamhoYTRfVWE1SUREOEstZ1h2RXBIdXBvbERvRXNLTGdsaDlveEpNYlpYUGQtWkpZUmlsOFhhcXlxT0dORThIbjFpT0tZNVhYMlVGWFNfbWh6am81WkczaXE2?oc=5",
-    "link_resolved": false,
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-18T10:19:56+01:00",
     "source": "theblock",
     "title": "FBI says TraderTraitor used fake company to target crypto firms as North Korean thefts near $8 billion",
@@ -3058,13 +3079,6 @@
     "also_in": []
    },
    {
-    "published_at": "2026-12-18T00:53:32+01:00",
-    "source": "cnbc",
-    "title": "Friday's big stock stories: What’s likely to move the market in the next trading session",
-    "link": "https://www.cnbc.com/2026/12/17/fridays-big-stock-stories-whats-likely-to-move-the-market.html",
-    "also_in": []
-   },
-   {
     "published_at": "2026-12-18T00:33:36+01:00",
     "source": "cnbc",
     "title": "Elon Musk, SpaceXSI sued over Maryland man’s gambling addiction, suicide",
@@ -3111,20 +3125,6 @@
     "source": "cnbc",
     "title": "GOP military oversight chairman sold entire SpaceX stake as scrutiny of Musk mounts",
     "link": "https://www.cnbc.com/2026/12/17/william-timmons-spacex-stock-sale-military-contracts.html",
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-17T22:33:21+01:00",
-    "source": "cnbc",
-    "title": "NYC Council passes delivery bill that targets Amazon’s package network",
-    "link": "https://www.cnbc.com/2026/12/17/nyc-delivery-protection-act-amazon-delivery.html",
-    "also_in": []
-   },
-   {
-    "published_at": "2026-12-17T22:15:30+01:00",
-    "source": "cnbc",
-    "title": "'That's not nice': Six takeaways from Howard Lutnick going on defense before Senate panel",
-    "link": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-congress-nvidia.html",
     "also_in": []
    },
    {
@@ -3377,27 +3377,27 @@
   {
    "value": 45366.65,
    "kind": "pivot_day_P",
-   "dist_pct": 2.96
+   "dist_pct": 3.1
   },
   {
    "value": 45295.12,
    "kind": "pivot_week_S1",
-   "dist_pct": 2.8
+   "dist_pct": 2.93
   },
   {
    "value": 44239.97,
    "kind": "pivot_day_S1",
-   "dist_pct": 0.4
+   "dist_pct": 0.54
   },
   {
    "value": 42507.0,
    "kind": "low_7d",
-   "dist_pct": -3.53
+   "dist_pct": -3.4
   },
   {
    "value": 40832.87,
    "kind": "low_30d",
-   "dist_pct": -7.33
+   "dist_pct": -7.21
   }
  ],
  "levels_zones": {
@@ -3440,7 +3440,7 @@
     ],
     "n_families": 2,
     "side": "above",
-    "dist_pct": 0.4
+    "dist_pct": 0.54
    },
    {
     "lo": 46864,
@@ -3461,7 +3461,7 @@
     ],
     "n_families": 1,
     "side": "above",
-    "dist_pct": 6.36
+    "dist_pct": 6.5
    },
    {
     "lo": 48198,
@@ -3488,7 +3488,7 @@
     ],
     "n_families": 2,
     "side": "above",
-    "dist_pct": 9.39
+    "dist_pct": 9.53
    }
   ],
   "below": [
@@ -3511,7 +3511,7 @@
     ],
     "n_families": 1,
     "side": "below",
-    "dist_pct": -3.53
+    "dist_pct": -3.4
    },
    {
     "lo": 40000,
@@ -3538,7 +3538,7 @@
     ],
     "n_families": 2,
     "side": "below",
-    "dist_pct": -7.33
+    "dist_pct": -7.21
    }
   ],
   "at_price": null,
@@ -3546,13 +3546,13 @@
  },
  "rsi": {
   "d": {
-   "value": 31.25,
+   "value": 31.17,
    "min_30d": 11.2,
    "max_30d": 34.51
   },
   "h": {
-   "value": 36.6,
-   "min_24h": 36.6,
+   "value": 35.96,
+   "min_24h": 35.96,
    "max_24h": 67.44
   }
  },
@@ -3635,7 +3635,7 @@
      "rvol": 0.77,
      "cvd_btc": -160.0,
      "oi_change_pct": -0.288,
-     "price_now_vs_level_pct": -2.08
+     "price_now_vs_level_pct": -2.21
     },
     "weekend": false
    }
@@ -3724,7 +3724,7 @@
       "rvol": 0.704,
       "cvd_btc": 443.3,
       "oi_change_pct": -1.664,
-      "price_now_vs_level_pct": -2.08
+      "price_now_vs_level_pct": -2.21
      },
      "weekend": false
     }
@@ -3733,19 +3733,19 @@
  },
  "positioning": {
   "4h": {
-   "since": "2026-12-18T10:20:00+01:00",
-   "price_chg_pct": -1.15,
-   "oi_chg_pct": 2.43,
-   "cvd_btc": -184.0,
-   "funding_pct": 0.007939,
+   "since": "2026-12-18T10:30:00+01:00",
+   "price_chg_pct": -1.55,
+   "oi_chg_pct": 2.55,
+   "cvd_btc": -168.6,
+   "funding_pct": 0.007719,
    "quadrant": "nouveaux shorts"
   },
   "24h": {
-   "since": "2026-12-17T14:20:00+01:00",
-   "price_chg_pct": -3.36,
-   "oi_chg_pct": 1.3,
-   "cvd_btc": 402.1,
-   "funding_pct": 0.003168,
+   "since": "2026-12-17T14:30:00+01:00",
+   "price_chg_pct": -3.5,
+   "oi_chg_pct": 1.7,
+   "cvd_btc": 355.3,
+   "funding_pct": 0.003131,
    "quadrant": "nouveaux shorts"
   }
  },
@@ -3766,8 +3766,8 @@
  "mining": {
   "difficulty": 134676186573113.9,
   "hashrate_ehs": 948.6,
-  "next_adjustment_pct": -0.28,
-  "next_adjustment_at": "2026-12-26T09:35:54+01:00",
+  "next_adjustment_pct": -0.39,
+  "next_adjustment_at": "2026-12-26T09:58:50+01:00",
   "next_adjustment_height": 981792,
   "remaining_blocks": 1119,
   "epoch_progress_pct": 44.49,
@@ -4285,5 +4285,14 @@
    }
   ]
  },
- "errors": []
+ "errors": [
+  {
+   "source": "us_markets_es",
+   "message": "avertissement : dernière bougie à 2026-12-18T14:01:45+01:00, il y a 30 min, alors que le marché est censé coter ; valeur gardée"
+  },
+  {
+   "source": "us_markets_nq",
+   "message": "avertissement : dernière bougie à 2026-12-18T14:01:42+01:00, il y a 30 min, alors que le marché est censé coter ; valeur gardée"
+  }
+ ]
 }
